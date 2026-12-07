@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://aluminumboatdocks.com/</loc>
-    <lastmod>2026-11-02</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
@@ -289,5 +289,30 @@
     <loc>https://aluminumboatdocks.com/sundeck-combo-boat-docks/</loc>
     <lastmod>2026-11-02</lastmod>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://aluminumboatdocks.com/blog/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://aluminumboatdocks.com/blog/floating-vs-fixed-aluminum-docks/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://aluminumboatdocks.com/blog/boat-dock-roof-styles-layouts/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://aluminumboatdocks.com/blog/protect-boat-dock-storms-waves-wakes/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://aluminumboatdocks.com/blog/boat-dock-permits-setbacks-dnr-rules/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.6</priority>
   </url>
 </urlset>

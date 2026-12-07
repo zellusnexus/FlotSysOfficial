@@ -86,6 +86,40 @@
                 padding-top: 10px;
                 font-size: 20pt;
             }
+            /* ---- New content sections (comparison, cost, resources, FAQ) ---- */
+            .nc-section { padding: 70px 20px 80px; color: #555; text-align: left; }
+            .nc-section.nc-light { background-color: #f4f3f8; }
+            .nc-section.nc-white { background-color: #fff; }
+            .nc-section.nc-sage { background-color: #e4e7df; }
+            .nc-inner { max-width: 1100px; margin: 0 auto; font-size: 15pt; line-height: 165%; }
+            .nc-inner h2 { text-align: center; font-size: 30pt; line-height: 130%; margin-bottom: 20px; }
+            .nc-inner > p.nc-lead { text-align: center; max-width: 900px; margin: 0 auto 30px; }
+            .nc-inner a { color: #3f5f62; text-decoration: underline; }
+            .nc-table-wrap { overflow-x: auto; margin: 10px 0 30px; }
+            .nc-table { width: 100%; border-collapse: collapse; background: #fff; font-size: 13pt; line-height: 150%; }
+            .nc-table th, .nc-table td { border: 1px solid #c9ccc4; padding: 14px 16px; vertical-align: top; }
+            .nc-table thead th { background-color: #61714a; color: #fff; font-family: "Muli", sans-serif; font-size: 14pt; }
+            .nc-table tbody th { background-color: #eef0ea; text-align: left; width: 22%; color: #444; }
+            .nc-list { padding-left: 22px; }
+            .nc-list li { margin: 10px 0; }
+            .nc-buttons { text-align: center; margin-top: 30px; }
+            .nc-btn { display: inline-block; margin: 8px; padding: 14px 26px; background-color: #495142; color: #e7e7e7 !important;
+                text-decoration: none !important; border: 2px solid #bcbcbc; font-family: "Roboto Condensed", sans-serif; font-size: 14pt; }
+            .nc-btn:hover { background-color: #627e81; }
+            .nc-btn.nc-alt { background-color: #627e81; }
+            .nc-readmore { text-align: center; font-size: 13pt; margin-top: 18px; }
+            .nc-resources { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; }
+            .nc-resources li { flex: 1 1 300px; max-width: 340px; background: #fff; border: 1px solid #c9ccc4; padding: 18px 20px; font-size: 13pt; line-height: 150%; }
+            .nc-resources li a { display: block; font-family: "Muli", sans-serif; font-weight: 700; font-size: 15pt; margin-bottom: 6px; }
+            .nc-faq details { background: #fff; border: 1px solid #c9ccc4; margin: 10px 0; padding: 0 20px; }
+            .nc-faq summary { cursor: pointer; padding: 16px 0; font-weight: bold; color: #444; font-size: 15pt; }
+            .nc-faq details p { margin-top: 0; padding-bottom: 14px; font-size: 14pt; }
+            @media only screen and (max-width: 760px) {
+                .nc-inner { font-size: 13pt; }
+                .nc-inner h2 { font-size: 22pt; }
+                .nc-table { font-size: 11pt; }
+                .nc-table th, .nc-table td { padding: 10px; }
+            }
         </style>
         <script type="application/ld+json">
             {
@@ -125,6 +159,102 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 </script>
 
 
+        <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+        {
+            "@type": "Question",
+            "name": "Why choose an aluminum boat dock over wood?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Aluminum doesn't rot, warp or splinter the way wood does in the water. Flotation Systems docks are built from aluminum to stand up to lake life with less upkeep, so you can spend more time on the water and less time on repairs."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "Do you build floating docks or fixed docks?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Both. Floating docks rise and fall with the water, so they suit lakes with changing water levels. Fixed (stationary) docks stand on legs or pilings and suit water with steady levels. Your dealer can help you decide which one fits your shoreline."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "What is WAVEPro™ Technology?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "WAVEPro™ (Wave Attentive Versatility Engineered) is Flotation Systems' own stabilizing technology. It helps docks hold up to heavy wave action on high-traffic lakes and in extreme weather."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "What dock styles are available?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "The collection includes dock piers and platforms, gable roof docks, hip roof docks, sundeck docks, sundeck combo docks, commercial marina docks and fixed docks."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "Can I choose the color of my dock?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. The Designer Color Series offers nine nature-inspired finishes: Cedar Creek, Charleston, Driftwood, Savannah, Silver Ridge, Woods N' Water, Timberline, Greystone and Black Stone."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "What are the Beaumont Series and the Lodge Collection?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "They are two signature design collections. The Beaumont Series brings Southern-style architecture with arched supports and curved balusters. The Lodge Collection adds rustic crow's feet bracing inspired by mountain lodges."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "What is LockDry® Marine Decking?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "LockDry® is watertight aluminum marine decking. On an upper deck or sundeck, it keeps rain from dripping through to the space below. It works for new docks, boardwalks and walkways."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "Can LockDry® replace the decking on my existing dock?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. LockDry® can be used to refurbish an existing dock, replacing rotting wood or faded composite boards."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "Do you build commercial and marina docks?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. Along with residential docks, Flotation Systems builds commercial marina docks."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "Do I need a permit to build a boat dock?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "In most places, yes. Depending on your shoreline, a state natural resources agency, the U.S. Army Corps of Engineers, your lake's managing authority and your local government may each have rules on where and how a dock is built. Requirements vary by state and lake, so confirm them with your local agencies. Your local Flotation Systems dealer can help you find out what applies to your waterfront."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "How do I get a price for my dock?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Request a custom dock quote online, or call 800-711-1785. You can also use the dealer locator to find the Flotation Systems dealer closest to you."
+            }
+        }
+    ]
+}
+        </script>
         <script type="text/javascript" src="js/menuhamjs.js"></script>
         <script src="js/jquery-1.7.2.min.js" type="text/javascript"></script>
         <script src="js/flexnew.js" type="text/javascript"></script>
@@ -366,6 +496,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 enjoyment.
             </p>
             <a href="/flotation-systems-wavepro-boat-docks">Find Out More</a>
+            <p style="font-size: 14pt;"><a href="/blog/protect-boat-dock-storms-waves-wakes/" style="text-decoration: underline;">Read: Protecting Your Dock from Storms, Waves and High-Traffic Wakes</a></p>
             <div class="links">
                 <a href="/find-aluminum-boat-dock-dealer/">
                     <img src="/images/hpin.png" />
@@ -430,9 +561,38 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 			<h2>Fixed/Stationary Docks</h2>
 			<p>Masters of wake, waves, and weather, fixed/stationary docks are firmly anchored to steel, concrete, or wood pilings.</p>
 		</div></a>
-		
+		<p style="color: #fff; font-size: 14pt;"><a href="blog/boat-dock-roof-styles-layouts/" style="text-decoration: underline;">Gable, hip or sundeck? Read our guide to choosing a roof style and layout.</a></p>
 	</div>
 </div>	
+
+<!-- Floating vs. Stationary Docks -->
+<div class="nc-section nc-light" id="floating-vs-stationary-docks">
+    <div class="nc-inner">
+        <h2>Floating vs. Stationary Docks: Which Is Right for Your Waterfront?</h2>
+        <p class="nc-lead">Flotation Systems builds aluminum boat docks in both <a href="floating-boat-dock-systems/">floating</a> and <a href="fixed-boat-docks/">fixed (stationary)</a> designs. Which one is right for you depends on your water, not just your style. Water level changes, depth, lake bed conditions and wave action all affect which system will serve you best for years to come.</p>
+        <div class="nc-table-wrap">
+            <table class="nc-table">
+                <thead>
+                    <tr><td></td><th scope="col">Floating Docks</th><th scope="col">Stationary (Fixed) Docks</th></tr>
+                </thead>
+                <tbody>
+                    <tr><th scope="row">How it works</th><td>Rests on flotation and rises and falls with the water</td><td>Stands on legs or pilings set into the lake or river bed</td></tr>
+                    <tr><th scope="row">Best for</th><td>Lakes and reservoirs where water levels change, and deeper water</td><td>Water with steady levels and shallower depths</td></tr>
+                    <tr><th scope="row">Water level changes</th><td>Adjusts automatically, so the deck stays at the same height above the water</td><td>Deck height is fixed, so the water-to-deck distance changes with the water</td></tr>
+                    <tr><th scope="row">Feel underfoot</th><td>Moves gently with the water</td><td>Solid and still</td></tr>
+                    <tr><th scope="row">Wave and wake handling</th><td><a href="flotation-systems-wavepro-boat-docks/">WAVEPro&#8482; Technology</a> stabilizes the dock on high-traffic lakes</td><td>A rigid frame stays put in moving water</td></tr>
+                    <tr><th scope="row">Styles available</th><td>Piers, platforms, gable roof, hip roof, sundeck and sundeck combo docks</td><td>Fixed docks in the same aluminum construction</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>Not sure which fits your shoreline? Your local Flotation Systems dealer can look at your water depth, how much your water level changes and your bottom conditions, and recommend the right system.</p>
+        <div class="nc-buttons">
+            <a class="nc-btn" href="find-aluminum-boat-dock-dealer/">Find a Dealer</a>
+            <a class="nc-btn nc-alt" href="get-boat-dock-quote/">Get a Custom Dock Quote</a>
+        </div>
+        <p class="nc-readmore"><a href="blog/floating-vs-fixed-aluminum-docks/">Read more: Floating vs. Fixed Aluminum Docks &mdash; How to Choose the Right Dock for Your Lake</a></p>
+    </div>
+</div>
 <div id="breakbox" style="height: 60px; background-image: url(images/watergrad.png); background-repeat: repeat-x; margin-top: -35px;">
 </div>
 <div id="break" style="background-color: #565050; padding-bottom: 120px; margin-top: -20px;">
@@ -441,6 +601,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 				<p style="max-width: 900px; margin: auto auto; margin-top: -30px; color: #e7e7e7; margin-bottom: 60px; font-size: 22pt;">Inspired by nature. Poetry in color.</p>
 
 		<p style="max-width: 900px; margin: auto auto; margin-top: -30px; color: #e7e7e7; margin-bottom: 60px; font-size: 18pt;"><br>The shades of your favorite days are gathered in our Designer Color Series docks. <br>Nine natural expressions of style and taste, one perfect for you and your waterfront. <br><br>Find the colors of your home on the water. Your dock is waiting.</p>
+		<p style="text-align: center; margin-top: -30px; margin-bottom: 40px; font-size: 14pt; color: #e7e7e7;"><a href="blog/boat-dock-roof-styles-layouts/" style="text-decoration: underline;">See how color and design collections fit into planning your dock.</a></p>
 		<div id="featurewrap" style="max-width: 1130px; margin: auto auto; text-align: center;">
 			<a href="designer-color-series-boat-docks-cedar-creek/">
 				<div id="feature2">
@@ -615,14 +776,104 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 			</div>
 		</a>
 </div>
+</div>
 
+<!-- What Affects the Cost of an Aluminum Boat Dock -->
+<div class="nc-section nc-white" id="aluminum-boat-dock-cost">
+    <div class="nc-inner">
+        <h2>What Affects the Cost of an Aluminum Boat Dock?</h2>
+        <p class="nc-lead">Every Flotation Systems dock is built to fit the way you live on the water, so no two quotes are the same. These are the main choices that shape what your dock will cost:</p>
+        <ul class="nc-list">
+            <li><strong>Dock style.</strong> A simple pier or platform costs less than a covered dock. Gable roof, hip roof, sundeck and sundeck combo docks add framing, roofing and upper-level space.</li>
+            <li><strong>Size and number of slips.</strong> Longer walkways, larger platforms and more boat slips mean more aluminum and more decking.</li>
+            <li><strong>Floating or fixed.</strong> Each system uses different components, and your water depth and level changes decide which one fits your site.</li>
+            <li><strong>Site conditions.</strong> Water depth, the lake bed, wave exposure and how far the dock reaches from shore all affect engineering and installation.</li>
+            <li><strong>Decking.</strong> <a href="lockdry-aluminum-boat-dock-decking/">LockDry&reg; watertight aluminum decking</a> keeps the area under an upper deck dry, which turns that space into usable shaded storage or lounge space.</li>
+            <li><strong>Finish and styling.</strong> The <a href="designer-color-series-boat-docks/">Designer Color Series</a> offers nine nature-inspired finishes. The <a href="beaumont-series-boat-docks-southern-style/">Beaumont Series</a> adds arched supports and curved balusters, and the <a href="lodge-series-boat-docks/">Lodge Collection</a> adds crow's feet bracing.</li>
+            <li><strong>Accessories.</strong> Add-ons and custom features are priced on top of the base dock.</li>
+        </ul>
+        <p>Permits can also shape your dock's size, placement and design. <a href="blog/boat-dock-permits-setbacks-dnr-rules/">Read our guide to waterfront dock permits</a> before you finalize your plans.</p>
+        <p>The quickest way to an accurate number is a custom quote. Tell us about your waterfront and the dock you have in mind, and your local dealer will put together pricing for your site.</p>
+        <div class="nc-buttons">
+            <a class="nc-btn" href="get-boat-dock-quote/">Get a Custom Dock Quote</a>
+            <a class="nc-btn nc-alt" href="find-aluminum-boat-dock-dealer/">Find a Dealer</a>
+        </div>
+    </div>
+</div>
+
+<!-- Plan Your Dock: Resources -->
+<div class="nc-section nc-sage" id="plan-your-dock">
+    <div class="nc-inner">
+        <h2>Plan Your Dock</h2>
+        <p class="nc-lead">Everything you need to go from idea to installation:</p>
+        <ul class="nc-resources">
+            <li><a href="custom-dock-design/">Slip Configurations</a>See layout options and choose the slip arrangement that fits your boats and your shoreline.</li>
+            <li><a href="flotation-systems-galleries/">Dock Galleries</a>Browse completed Flotation Systems docks for style ideas, from simple piers to sundeck combos.</li>
+            <li><a href="lockdry-aluminum-boat-dock-decking/">LockDry&reg; Marine Decking</a>Learn how watertight aluminum decking works for new docks and refurbishing old ones.</li>
+            <li><a href="boat-dock-warranty-information/">Warranty Information</a>Find out what's covered on your Flotation Systems dock.</li>
+            <li><a href="dock-owner-testimonials/">Testimonials</a>Read what dock owners say about their Flotation Systems docks.</li>
+            <li><a href="find-aluminum-boat-dock-dealer/">Find a Dealer</a>Find your nearest authorized Flotation Systems dealer.</li>
+            <li><a href="get-boat-dock-quote/">Get a Custom Dock Quote</a>Tell us about your project and get pricing for your waterfront.</li>
+            <li><a href="blog/">Dock Planning Blog</a>Guides on choosing a dock system, roof style and layout, storm protection and permits.</li>
+        </ul>
+    </div>
+</div>
+
+<!-- Frequently Asked Questions -->
+<div class="nc-section nc-light" id="faq">
+    <div class="nc-inner nc-faq">
+        <h2>Frequently Asked Questions About Aluminum Boat Docks</h2>
+            <details>
+                <summary>Why choose an aluminum boat dock over wood?</summary>
+                <p>Aluminum doesn't rot, warp or splinter the way wood does in the water. Flotation Systems docks are built from aluminum to stand up to lake life with less upkeep, so you can spend more time on the water and less time on repairs.</p>
+            </details>
+            <details>
+                <summary>Do you build floating docks or fixed docks?</summary>
+                <p>Both. Floating docks rise and fall with the water, so they suit lakes with changing water levels. Fixed (stationary) docks stand on legs or pilings and suit water with steady levels. Your dealer can help you decide which one fits your shoreline. <a href="blog/floating-vs-fixed-aluminum-docks/">Read our guide to choosing floating vs. fixed docks.</a></p>
+            </details>
+            <details>
+                <summary>What is WAVEPro™ Technology?</summary>
+                <p>WAVEPro™ (Wave Attentive Versatility Engineered) is Flotation Systems' own stabilizing technology. It helps docks hold up to heavy wave action on high-traffic lakes and in extreme weather. <a href="blog/protect-boat-dock-storms-waves-wakes/">Learn how to protect your dock from storms, waves and wakes.</a></p>
+            </details>
+            <details>
+                <summary>What dock styles are available?</summary>
+                <p>The collection includes dock piers and platforms, gable roof docks, hip roof docks, sundeck docks, sundeck combo docks, commercial marina docks and fixed docks. <a href="blog/boat-dock-roof-styles-layouts/">Compare roof styles and layouts.</a></p>
+            </details>
+            <details>
+                <summary>Can I choose the color of my dock?</summary>
+                <p>Yes. The Designer Color Series offers nine nature-inspired finishes: Cedar Creek, Charleston, Driftwood, Savannah, Silver Ridge, Woods N' Water, Timberline, Greystone and Black Stone.</p>
+            </details>
+            <details>
+                <summary>What are the Beaumont Series and the Lodge Collection?</summary>
+                <p>They are two signature design collections. The Beaumont Series brings Southern-style architecture with arched supports and curved balusters. The Lodge Collection adds rustic crow's feet bracing inspired by mountain lodges.</p>
+            </details>
+            <details>
+                <summary>What is LockDry® Marine Decking?</summary>
+                <p>LockDry® is watertight aluminum marine decking. On an upper deck or sundeck, it keeps rain from dripping through to the space below. It works for new docks, boardwalks and walkways.</p>
+            </details>
+            <details>
+                <summary>Can LockDry® replace the decking on my existing dock?</summary>
+                <p>Yes. LockDry® can be used to refurbish an existing dock, replacing rotting wood or faded composite boards.</p>
+            </details>
+            <details>
+                <summary>Do you build commercial and marina docks?</summary>
+                <p>Yes. Along with residential docks, Flotation Systems builds commercial marina docks.</p>
+            </details>
+            <details>
+                <summary>Do I need a permit to build a boat dock?</summary>
+                <p>In most places, yes. Depending on your shoreline, a state natural resources agency, the U.S. Army Corps of Engineers, your lake's managing authority and your local government may each have rules on where and how a dock is built. Requirements vary by state and lake, so confirm them with your local agencies. Your local Flotation Systems dealer can help you find out what applies to your waterfront. <a href="blog/boat-dock-permits-setbacks-dnr-rules/">Read our guide to dock permits.</a></p>
+            </details>
+            <details>
+                <summary>How do I get a price for my dock?</summary>
+                <p>Request a custom dock quote online, or call 800-711-1785. You can also use the dealer locator to find the Flotation Systems dealer closest to you.</p>
+            </details>
+    </div>
+</div>
 
 <div id="breakbox">
 	<div id="designerx" style="text-align: center;">
 		<img src="images/footer.png">	
 	</div>
-</div>
-
 </div>
 
 <div id="copyright">
@@ -644,6 +895,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 		<div id="cthird">
 			<a href="privacy-policy/">Privacy Policy</a><br>
 			<a href="aluminumboatdocks-com-site-terms-use/">Site Use</a><br>
+			<a href="blog/">Blog</a><br>
 			<a href="sitemap/">Sitemap</a><br>				
 			<a href="contact-flotation-systems/">Contact Us</a><br>
 		</div>	
