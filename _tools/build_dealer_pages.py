@@ -201,10 +201,6 @@ def dealer_url(d):
     return "/%s/%s/%s/" % (HUB_DIR, state_slug(d["home_state"]), d["slug"])
 
 
-def phone_links(d):
-    return ", ".join('<a href="tel:+1%s">%s</a>' % (digits, e(num)) for num, digits, _ in d["phones"])
-
-
 # ----------------------------------------------------------------- page template
 
 def site_chrome(prefix):
@@ -540,14 +536,13 @@ def state_page(state, members):
         cards.append("""			<li class="dp-card">
 				<h3><a href="{href}">{name}</a></h3>
 				<p class="dp-card-city">{city}, {st}{based}</p>
-				{terr}{extra}{core}{phone}
+				{terr}{extra}{core}
 				<p><a class="dp-btn dp-btn-small" href="{href}">View dealer profile &rarr;</a></p>
 			</li>""".format(
             href=href, name=e(d["name"]), city=e(d["city"]), st=e(d["st"]), based=based,
             terr='<p><strong>Territory:</strong> %s</p>' % e(terr) if terr else "",
             extra='<p><strong>Also serves:</strong> %s</p>' % e(extra) if extra else "",
-            core='<p><strong>Services:</strong> %s</p>' % e(core.replace(";", ",")) if core else "",
-            phone='<p><strong>Phone:</strong> %s</p>' % phone_links(d) if d["phones"] else ""))
+            core='<p><strong>Services:</strong> %s</p>' % e(core.replace(";", ",")) if core else ""))
     n = len(members)
     body = """	<div class="dp-wrap">
 		<div class="dp-main">
