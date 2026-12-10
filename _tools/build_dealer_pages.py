@@ -27,6 +27,12 @@ SITE = "https://aluminumboatdocks.com"
 DATA = os.path.join(ROOT, "_tools", "dealers.json")
 NOT_FOUND = "not found in reviewed sources"
 
+# Version tag on the stylesheet link, from the file's contents: when the CSS
+# changes, browsers and caches fetch the new file instead of reusing the old one.
+import hashlib
+with open(os.path.join(ROOT, "css", "dealer-pages.css"), "rb") as _f:
+    CSS_VERSION = hashlib.md5(_f.read()).hexdigest()[:8]
+
 STATES = {
     "AL": "Alabama", "CA": "California", "GA": "Georgia", "IL": "Illinois",
     "KS": "Kansas", "KY": "Kentucky", "MI": "Michigan", "NC": "North Carolina",
@@ -304,7 +310,7 @@ def page(prefix, title, description, canonical, h1, tagline, breadcrumbs, body, 
 	<link rel="stylesheet" href="{p}css/menuham.css" type="text/css">
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Lato|Roboto+Condensed&display=swap">
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Muli:wght@300;500;700&display=swap">
-	<link rel="stylesheet" href="{p}css/dealer-pages.css" type="text/css">
+	<link rel="stylesheet" href="{p}css/dealer-pages.css?v={cssv}" type="text/css">
 {ld}
 {tracking}
 	<script type="text/javascript" src="{p}js/menuhamjs.js"></script>
@@ -325,7 +331,7 @@ def page(prefix, title, description, canonical, h1, tagline, breadcrumbs, body, 
 
 </html>
 """.format(title=e(title), desc=e(description), canonical=e(SITE + canonical), p=prefix,
-           ld=ld_html, tracking=HEAD_TRACKING, header=header, h1=e(h1), tagline=tagline,
+           ld=ld_html, cssv=CSS_VERSION, tracking=HEAD_TRACKING, header=header, h1=e(h1), tagline=tagline,
            crumbs=' <span class="sep">&rsaquo;</span> '.join(crumbs), body=body, footer=footer)
 
 
