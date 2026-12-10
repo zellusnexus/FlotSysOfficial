@@ -154,6 +154,11 @@
 .dp-card p:last-child { margin-top: auto; padding-top: 8px; }
 .dp-card-city { color: #444; font-weight: bold; }
 
+/* Above 1100px the quote form stays in view beside the content (sticky
+   sidebar), so the summary's "Request a Quote" button is not needed there. */
+@media only screen and (min-width: 1101px) {
+	.dp-summary .dp-actions { display: none; }
+}
 @media only screen and (max-width: 1100px) {
 	.dp-wrap { flex-direction: column; padding: 16px; gap: 20px; }
 	.dp-main, .dp-side { width: 100%; }
