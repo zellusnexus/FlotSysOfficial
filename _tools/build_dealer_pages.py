@@ -334,6 +334,56 @@ def page(prefix, title, description, canonical, h1, tagline, breadcrumbs, body, 
 
 # --------------------------------------------------------------------- dealer page
 
+# The "Contact" line on a dealer page shows only a person's name and one email.
+# The sheet's "Contact Notes" column is free text (addresses, extra phones,
+# source notes), so the line comes from this table, keyed by Business Name.
+# A dealer missing here falls back to the first email found in its notes.
+CONTACTS = {
+    "Waterfront Solutions, LLC": ("Shannon Burnett", "burnettshannon99@gmail.com"),
+    "Big Water Docks, LLC": ("", "Sales@BigWaterDocks.com"),
+    "North AL Marine Construction": ("", "Northalmarineconstruction@gmail.com"),
+    "DockPro USA": ("", ""),
+    "Bobsin Construction, Inc.": ("David Bobsin", ""),
+    "Precision Docks": ("Jeff Stamey", "precisionfab@hotmail.com"),
+    "Neptune Docks": ("", "Neptunedock@gmail.com"),
+    "Rock-N-Shoreline Inc.": ("", "Rocknshoreline@yahoo.com"),
+    "McCoy Marine": ("George", "george@mccoymarine.com"),
+    "Midwest Lakeside Solutions": ("", "georgepapacek@midwestlakesidesolutions.com"),
+    "Dock Solutions of Kentucky": ("", "info@kydocks.com"),
+    "Bar H Solutions, LLC": ("Tristan Hagan", "thagan@barhsolutions.com"),
+    "Legacy Docks & Shoreline / Bennick Enterprises": ("", "LegacyDocksLKJ@gmail.com"),
+    "Jarman Piers & Construction": ("Jason Jarman", "jarmanjason@yahoo.com"),
+    "760 Docks, LLC": ("", "hello@760docks.com"),
+    "Construction Specialties & Design Builders": ("Stephanie", "stephanie@csdb.builders"),
+    "Buggs Island Dock Service": ("Mike and Terry Denton", "kerrlakedocks@gmail.com"),
+    "Shepco Development, Inc.": ("Matt Hageman", "mhageman@shepcodevelopment.com"),
+    "Legacy Dock Repair, LLC": ("", "Legacydocks@gmail.com"),
+    "Kirby Construction": ("Daniel Kirby", ""),
+    "Siegel Services": ("Mark Siegel", "siegelservices@icloud.com"),
+    "LMH Waterfront Construction, LLC": ("", "info@lmhwaterfront.com"),
+    "Drift Line Construction": ("", "driftlineconstruction@gmail.com"),
+    "Docks & Decks": ("Aaron Feeney", "aaron@thedocksanddecks.com"),
+    "Deck & Dock Builders": ("Greg Cotten", "gcotton@blomand.net"),
+    "Winchester Boat Dock Co.": ("Michael Thomason", "Winchester.docks@outlook.com"),
+    "Lake Life Solutions, LLC": ("Joe", "joe@lakelifesolutionsllc.com"),
+    "B & F Docks & Patios, LLC": ("", "bandfbuilt@gmail.com"),
+    "Willis Construction": ("Chris Willis", ""),
+    "FS Texas": ("Caleb Burk", "fstexasllc@gmail.com"),
+    "Voth Construction": ("Dawson", "dawson@vothconstruction.com"),
+}
+
+
+def contact_line(r):
+    name, email = CONTACTS.get(r.get("Business Name"), (None, None))
+    if name is None:
+        m = re.search(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", r.get("Contact Notes") or "")
+        name, email = "", m.group(0) if m else ""
+    parts = [e(name)] if name else []
+    if email:
+        parts.append('<a href="mailto:%s">%s</a>' % (e(email), e(email)))
+    return ", ".join(parts)
+
+
 def section(title, inner, cls=""):
     return '\t\t<section class="dp-section %s">\n\t\t\t<h2>%s</h2>\n\t\t\t%s\n\t\t</section>' % (cls, e(title), inner)
 
@@ -354,7 +404,7 @@ def dealer_page(d, dealers):
         ("Location", e(d["location"])),
         ("Phone", phone_links(d) + "".join(
             ' <span class="dp-note">(%s)</span>' % e(n) for _, _, n in d["phones"][:1] if n and len(d["phones"]) == 1)),
-        ("Contact", linkify(r["Contact Notes"]) if has(r.get("Contact Notes")) else ""),
+        ("Contact", contact_line(r)),
         ("How to request a quote", linkify(r["Quote Requests"]) if has(r.get("Quote Requests")) else ""),
         ("States served", ", ".join('<a href="%s%s/%s/">%s</a>' % (prefix, HUB_DIR, state_slug(s), e(s)) for s in d["states"])),
     ]
