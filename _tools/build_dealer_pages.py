@@ -401,6 +401,8 @@ def dealer_page(d, dealers):
         ("Dealer status", e(r.get("Dealer Affiliation") or "")),
         ("Contact", contact_line(r)),
         ("States served", ", ".join('<a href="%s%s/%s/">%s</a>' % (prefix, HUB_DIR, state_slug(s), e(s)) for s in d["states"])),
+        # Plain text, not tel: links.
+        ("Phone", ", ".join(e(num) for num, _, _ in d["phones"])),
     ]
 
     sections = []
@@ -449,11 +451,6 @@ def dealer_page(d, dealers):
         dt = datetime.date.fromisoformat(str(reviewed)[:10])
         reviewed_txt = '<p class="dp-reviewed">Dealer information last reviewed %s.</p>' % dt.strftime("%B %-d, %Y")
 
-    # Phone numbers are shown as plain text below the summary, not as links.
-    phone_txt = ""
-    if d["phones"]:
-        phone_txt = '<p class="dp-phone"><strong>Phone:</strong> %s</p>' % ", ".join(
-            e(num) for num, _, _ in d["phones"])
 
     others = []
     for s in d["states"]:
@@ -474,7 +471,6 @@ def dealer_page(d, dealers):
 			<h2>{name}</h2>
 			<p class="dp-lede">{lede}</p>
 			{facts}
-			{phone}
 			<div class="dp-actions"><a class="dp-btn dp-btn-alt" href="#quote">Request a Quote</a></div>
 		</section>
 {sections}
@@ -487,7 +483,7 @@ def dealer_page(d, dealers):
 		</aside>
 	</div>""".format(
         aff=e(r.get("Dealer Affiliation") or "Flotation Systems dealer"), name=e(d["name"]),
-        lede=e(lede(d)), facts=dl(facts), phone=phone_txt, sections="\n".join(sections), others=others_html,
+        lede=e(lede(d)), facts=dl(facts), sections="\n".join(sections), others=others_html,
         reviewed=reviewed_txt, prefix=prefix, hub=HUB_DIR, sslug=state_slug(st_name), state=e(st_name),
         quote=QUOTE_FORM)
 
