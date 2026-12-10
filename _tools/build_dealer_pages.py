@@ -438,8 +438,6 @@ def dealer_page(d, dealers):
     if has(r.get("FAQ Topics")):
         sections.append(section("Common Questions This Dealer Answers", bullets(r["FAQ Topics"])))
 
-    if has(r.get("Related Resources")):
-        sections.append(section("Related Resources", link_list(r["Related Resources"])))
 
     reviewed = r.get("Date Reviewed")
     reviewed_txt = ""
@@ -456,9 +454,15 @@ def dealer_page(d, dealers):
     others = others[:6]
     others_html = ""
     if others:
-        others_html = section("Other Dealers Nearby", '<ul class="dp-mini">%s</ul>' % "".join(
-            '<li><a href="%s%s">%s</a> <span>%s, %s</span></li>' % (
-                prefix, dealer_url(o).lstrip("/"), e(o["name"]), e(o["city"]), e(o["st"])) for o in others))
+        boxes = []
+        for o in others:
+            terr = o["row"].get("Primary Service Territory")
+            terr_html = '<span class="dp-mini-terr">%s</span>' % e(terr.replace("\n", "; ")) if has(terr) else ""
+            boxes.append(
+                '<li><a class="dp-mini-box" href="%s%s"><span class="dp-mini-name">%s</span>'
+                '<span class="dp-mini-city">%s, %s</span>%s<span class="dp-mini-more">View profile &rarr;</span></a></li>' % (
+                    prefix, dealer_url(o).lstrip("/"), e(o["name"]), e(o["city"]), e(o["st"]), terr_html))
+        others_html = section("Other Dealers Nearby", '<ul class="dp-mini">%s</ul>' % "".join(boxes))
 
     body = """	<div class="dp-wrap">
 		<div class="dp-main">
