@@ -519,9 +519,6 @@ def dealer_page(d, dealers):
         sections.append(section("Permits & Approvals", permit +
                                 '\n\t\t\t<p class="dp-note">Permitting rules change and depend on your exact lake and parcel. Always confirm current requirements with the agency or utility that manages your waterway before construction.</p>'))
 
-    if has(r.get("FAQ Topics")):
-        sections.append(section("Common Questions This Dealer Answers", bullets(r["FAQ Topics"])))
-
 
     reviewed = r.get("Date Reviewed")
     reviewed_txt = ""
