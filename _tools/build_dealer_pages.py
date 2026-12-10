@@ -1,0 +1,591 @@
+#!/usr/bin/env python3
+"""Generate state and dealer pages under /find-aluminum-boat-dock-dealer/.
+
+Usage (from the repository root):
+    python3 _tools/build_dealer_pages.py [path/to/business-profiles.xlsx]
+
+With a spreadsheet path, _tools/dealers.json is refreshed from the "Dealers"
+sheet first (needs openpyxl). Without one, the existing JSON is used.
+
+Output:
+    find-aluminum-boat-dock-dealer/<state>/index.html          one per state
+    find-aluminum-boat-dock-dealer/<state>/<dealer>/index.html one per dealer
+      (each dealer lives under the state of its business address; the other
+       states it serves link to that page)
+    sitemap.xml gets a generated block between DEALER-PAGES markers.
+"""
+import datetime
+import html
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HUB_DIR = "find-aluminum-boat-dock-dealer"
+SITE = "https://aluminumboatdocks.com"
+DATA = os.path.join(ROOT, "_tools", "dealers.json")
+NOT_FOUND = "not found in reviewed sources"
+
+STATES = {
+    "AL": "Alabama", "CA": "California", "GA": "Georgia", "IL": "Illinois",
+    "KS": "Kansas", "KY": "Kentucky", "MI": "Michigan", "NC": "North Carolina",
+    "OK": "Oklahoma", "SC": "South Carolina", "TN": "Tennessee", "TX": "Texas",
+    "VA": "Virginia", "FL": "Florida", "MS": "Mississippi", "MO": "Missouri",
+    "AR": "Arkansas", "LA": "Louisiana", "IN": "Indiana", "OH": "Ohio",
+    "WV": "West Virginia", "PA": "Pennsylvania", "NY": "New York",
+    "WI": "Wisconsin", "MN": "Minnesota", "IA": "Iowa", "NE": "Nebraska",
+    "CO": "Colorado", "AZ": "Arizona", "NM": "New Mexico", "NV": "Nevada",
+    "UT": "Utah", "ID": "Idaho", "OR": "Oregon", "WA": "Washington",
+    "MD": "Maryland", "DE": "Delaware", "NJ": "New Jersey", "CT": "Connecticut",
+    "MA": "Massachusetts", "NH": "New Hampshire", "VT": "Vermont", "ME": "Maine",
+    "RI": "Rhode Island", "MT": "Montana", "WY": "Wyoming", "SD": "South Dakota",
+    "ND": "North Dakota",
+}
+ABBR = {v: k for k, v in STATES.items()}
+
+
+# --------------------------------------------------------------------------- data
+
+def load_xlsx(path):
+    import openpyxl
+    wb = openpyxl.load_workbook(path, data_only=True)
+    ws = wb["Dealers"]
+    rows = list(ws.iter_rows(values_only=True))
+    head = [h for h in rows[0] if h]
+    out = []
+    for r in rows[1:]:
+        if not r[0]:
+            continue
+        rec = {}
+        for k, v in zip(head, r):
+            if hasattr(v, "isoformat"):
+                v = v.isoformat()[:10]
+            rec[k] = v.strip() if isinstance(v, str) else v
+        out.append(rec)
+    with open(DATA, "w", encoding="utf-8") as f:
+        json.dump(out, f, indent=1, ensure_ascii=False)
+    return out
+
+
+def has(v):
+    return bool(v) and str(v).strip().lower() != NOT_FOUND
+
+
+def slugify(s):
+    s = s.lower().replace("&", " and ")
+    s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+    return s
+
+
+def strip_parens(s):
+    return re.sub(r"\s*\([^)]*\)", "", s).strip()
+
+
+def split_list(v):
+    return [p.strip() for p in str(v).split(";") if p.strip()]
+
+
+def cap(s):
+    return s[:1].upper() + s[1:] if s and not s.startswith("http") else s
+
+
+def parse_location(loc):
+    """Return (display location, city, state abbreviation)."""
+    clean = strip_parens(loc)
+    m = re.search(r"([A-Za-z .'-]+),\s*([A-Z]{2})\b", clean)
+    city, st = (m.group(1).strip(), m.group(2)) if m else (clean, "")
+    return clean, city, st
+
+
+def split_permitting(v):
+    """Split 'Local permitting: ... Dealer assistance: ...' and return the assistance part."""
+    if not has(v):
+        return ""
+    m = re.search(r"Dealer assistance:\s*(.*)$", str(v), re.S)
+    part = m.group(1).strip() if m else str(v)
+    if part.lower().startswith("not confirmed"):
+        return ""
+    part = re.sub(r"^Unverified:\s*", "", part)
+    return part
+
+
+def counties(v):
+    if not has(v):
+        return "", False
+    s = str(v).strip()
+    inferred = s.lower().startswith("inferred coverage")
+    s = re.sub(r"^Inferred coverage:\s*", "", s, flags=re.I)
+    return s, inferred
+
+
+def build_dealers(rows):
+    dealers = []
+    used = set()
+    for r in rows:
+        name = r["Business Name"].strip()
+        slug = slugify(name)
+        while slug in used:
+            slug += "-2"
+        used.add(slug)
+        loc, city, st = parse_location(r.get("Location") or "")
+        listed = [s for s in split_list(r.get("Directory State Listings") or "")]
+        home = STATES.get(st)
+        if home not in listed:
+            home = listed[0] if listed else home
+        phones = []
+        for p in split_list(r.get("Phone") or ""):
+            num = strip_parens(p)
+            note = re.search(r"\(([^)]*)\)", p)
+            digits = re.sub(r"\D", "", num)
+            if digits:
+                phones.append((num, digits, note.group(1) if note else ""))
+        dealers.append({
+            "row": r, "name": name, "slug": slug, "location": loc, "city": city,
+            "st": st, "home_state": home, "states": listed, "phones": phones,
+        })
+    return dealers
+
+
+# ------------------------------------------------------------------------ helpers
+
+URL_RE = re.compile(r"https?://[^\s;,]+")
+EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+
+
+def e(s):
+    return html.escape(str(s), quote=True)
+
+
+def linkify(text):
+    """Escape text and turn e-mail addresses and URLs into links."""
+    out, pos = [], 0
+    pat = re.compile(URL_RE.pattern + "|" + EMAIL_RE.pattern)
+    for m in pat.finditer(text):
+        out.append(e(text[pos:m.start()]))
+        tok = m.group(0)
+        if tok.startswith("http"):
+            out.append('<a href="%s" rel="nofollow noopener" target="_blank">%s</a>' % (e(tok), e(pretty_url(tok))))
+        else:
+            out.append('<a href="mailto:%s">%s</a>' % (e(tok), e(tok)))
+        pos = m.end()
+    out.append(e(text[pos:]))
+    return "".join(out)
+
+
+def pretty_url(u):
+    u = re.sub(r"^https?://(www\.)?", "", u)
+    u = u.split("#")[0].rstrip("/")
+    return u if len(u) <= 60 else u[:57] + "..."
+
+
+def bullets(v):
+    items = split_list(v)
+    if len(items) <= 1:
+        return "<p>%s</p>" % linkify(str(v))
+    return "<ul>%s</ul>" % "".join("<li>%s</li>" % linkify(cap(i)) for i in items)
+
+
+def link_list(v):
+    urls = URL_RE.findall(str(v))
+    return "<ul class=\"link-list\">%s</ul>" % "".join(
+        '<li><a href="%s" rel="nofollow noopener" target="_blank">%s</a></li>' % (e(u), e(pretty_url(u)))
+        for u in urls)
+
+
+def state_slug(state):
+    return slugify(state)
+
+
+def dealer_url(d):
+    return "/%s/%s/%s/" % (HUB_DIR, state_slug(d["home_state"]), d["slug"])
+
+
+def phone_links(d):
+    return ", ".join('<a href="tel:+1%s">%s</a>' % (digits, e(num)) for num, digits, _ in d["phones"])
+
+
+# ----------------------------------------------------------------- page template
+
+def site_chrome(prefix):
+    """Header and footer markup taken from the dealer hub page, re-rooted at prefix."""
+    with open(os.path.join(ROOT, HUB_DIR, "index.html"), encoding="utf-8") as f:
+        hub = f.read()
+    start = hub.index("<!-- Tracking tag.")
+    end = hub.index('<div id="tagline"')
+    header = hub[start:end]
+    fstart = hub.index('<div id="breakbox"')
+    fend = hub.index("</body>")
+    footer = hub[fstart:fend]
+
+    def reroot(s):
+        s = re.sub(r'(href|src)="\.\./', r'\1="' + prefix, s)
+        s = s.replace('<a href="#">Find A Dealer</a>', '<a href="%s%s/">Find A Dealer</a>' % (prefix, HUB_DIR))
+        return s
+    return reroot(header), reroot(footer)
+
+
+HEAD_TRACKING = """<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-PN8R496R');</script>
+<!-- End Google Tag Manager -->
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HX31WSS3XF"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());  gtag('config', 'G-HX31WSS3XF');
+  gtag('config', 'AW-18052292013');
+</script>
+<script src="https://ftlaunchpad.ai/lptm.js?id=e95bba" async></script>"""
+
+QUOTE_FORM = """<div class="dp-quote">
+				<h2>Request a Quote</h2>
+				<iframe
+					src="https://link.law-click.com/widget/form/ZqpK5EtUZX1AS2Zhr0vf"
+					style="width:100%;height:100%;border:none;border-radius:0px"
+					id="inline-ZqpK5EtUZX1AS2Zhr0vf"
+					data-layout="{'id':'INLINE'}"
+					data-trigger-type="alwaysShow"
+					data-trigger-value=""
+					data-activation-type="alwaysActivated"
+					data-activation-value=""
+					data-deactivation-type="neverDeactivate"
+					data-deactivation-value=""
+					data-form-name="FSI Quick Get a Quote Dealer Page Form"
+					data-height="779"
+					data-layout-iframe-id="inline-ZqpK5EtUZX1AS2Zhr0vf"
+					data-form-id="ZqpK5EtUZX1AS2Zhr0vf"
+					data-cookie-consent="true"
+					data-cookie-consent-provider="auto"
+					title="FSI Quick Get a Quote Dealer Page Form"
+				></iframe>
+				<script src="https://link.law-click.com/js/form_embed.js"></script>
+			</div>"""
+
+
+def page(prefix, title, description, canonical, h1, tagline, breadcrumbs, body, jsonld):
+    header, footer = site_chrome(prefix)
+    crumbs = []
+    for b in breadcrumbs:
+        label, href = b[0], b[1]
+        if href:
+            crumbs.append('<a href="%s">%s</a>' % (e(href), e(label)))
+        else:
+            crumbs.append('<span aria-current="page">%s</span>' % e(label))
+    crumb_ld = {
+        "@context": "https://schema.org", "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": b[0],
+             "item": SITE + (b[2] if len(b) > 2 else canonical)}
+            for i, b in enumerate(breadcrumbs)
+        ],
+    }
+    ld = [jsonld, crumb_ld] if jsonld else [crumb_ld]
+    ld_html = "\n".join(
+        '<script type="application/ld+json">\n%s\n</script>' % json.dumps(x, indent=1, ensure_ascii=False).replace("</", "<\\/")
+        for x in ld)
+    return """<!doctype html>
+<html lang="en">
+<head>
+<title>{title}</title>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="{desc}">
+	<meta name="robots" content="index,follow">
+	<meta content="Copyright Flotation Systems, Inc., Cullman, AL" name="copyright">
+	<link rel="canonical" href="{canonical}">
+	<meta property="og:type" content="website">
+	<meta property="og:title" content="{title}">
+	<meta property="og:description" content="{desc}">
+	<meta property="og:url" content="{canonical}">
+	<link rel="stylesheet" href="{p}css/mainsub.css" type="text/css">
+	<link rel="stylesheet" href="{p}css/menuham.css" type="text/css">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Lato|Roboto+Condensed&display=swap">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Muli:wght@300;500;700&display=swap">
+	<link rel="stylesheet" href="{p}css/dealer-pages.css" type="text/css">
+{ld}
+{tracking}
+	<script type="text/javascript" src="{p}js/menuhamjs.js"></script>
+</head>
+<body>
+
+{header}<div id="tagline" style="color: #444;">
+		<h1 style="color: #444;">{h1}</h1>
+		<p style="text-align: center; color: #444;">{tagline}</p>
+</div>
+
+<div id="break">
+	<nav class="dp-breadcrumbs" aria-label="Breadcrumb">{crumbs}</nav>
+{body}
+</div>
+
+{footer}</body>
+
+</html>
+""".format(title=e(title), desc=e(description), canonical=e(SITE + canonical), p=prefix,
+           ld=ld_html, tracking=HEAD_TRACKING, header=header, h1=e(h1), tagline=tagline,
+           crumbs=' <span class="sep">&rsaquo;</span> '.join(crumbs), body=body, footer=footer)
+
+
+# --------------------------------------------------------------------- dealer page
+
+def section(title, inner, cls=""):
+    return '\t\t<section class="dp-section %s">\n\t\t\t<h2>%s</h2>\n\t\t\t%s\n\t\t</section>' % (cls, e(title), inner)
+
+
+def dl(rows):
+    return "<dl class=\"dp-facts\">%s</dl>" % "".join(
+        "<dt>%s</dt><dd>%s</dd>" % (e(k), v) for k, v in rows if v)
+
+
+def dealer_page(d, dealers):
+    r = d["row"]
+    prefix = "../../../"
+    st_name = d["home_state"]
+    canonical = dealer_url(d)
+
+    facts = [
+        ("Dealer status", e(r.get("Dealer Affiliation") or "")),
+        ("Location", e(d["location"])),
+        ("Phone", phone_links(d) + "".join(
+            ' <span class="dp-note">(%s)</span>' % e(n) for _, _, n in d["phones"][:1] if n and len(d["phones"]) == 1)),
+        ("Contact", linkify(r["Contact Notes"]) if has(r.get("Contact Notes")) else ""),
+        ("How to request a quote", linkify(r["Quote Requests"]) if has(r.get("Quote Requests")) else ""),
+        ("States served", ", ".join('<a href="%s%s/%s/">%s</a>' % (prefix, HUB_DIR, state_slug(s), e(s)) for s in d["states"])),
+    ]
+
+    sections = []
+    area = []
+    if has(r.get("Primary Service Territory")):
+        area.append(("Primary service territory", bullets(r["Primary Service Territory"])))
+    if has(r.get("Additional Service Territory")):
+        area.append(("Additional service territory", bullets(r["Additional Service Territory"])))
+    cty, inferred = counties(r.get("Counties Served"))
+    if cty:
+        label = "Counties served" + (" (approximate)" if inferred else "")
+        note = '<p class="dp-note">Approximate counties around the waterways this dealer serves. Contact the dealer to confirm service at your address.</p>' if inferred else ""
+        area.append((label, "<p>%s</p>%s" % (e(cty), note)))
+    if area:
+        sections.append(section("Service Area", dl(area)))
+
+    svc = []
+    for k, label in [("Core Services", "Core services"), ("Products and Features", "Products and features"),
+                     ("Local Expertise", "Local expertise"), ("Site-Specific Planning", "Site-specific planning")]:
+        if has(r.get(k)):
+            svc.append((label, bullets(r[k])))
+    if svc:
+        sections.append(section("Services & Products", dl(svc)))
+
+    permit = []
+    if has(r.get("Local Permitting Requirements")):
+        permit.append(("Local permitting requirements", "<p>%s</p>" % linkify(r["Local Permitting Requirements"])))
+    assist = split_permitting(r.get("Permitting Assistance"))
+    if assist:
+        permit.append(("Dealer permitting assistance", bullets(assist)))
+    if has(r.get("Permitting Sources")):
+        permit.append(("Permitting sources", link_list(r["Permitting Sources"])))
+    if permit:
+        sections.append(section("Permits & Approvals", dl(permit) +
+                                '\n\t\t\t<p class="dp-note">Permitting rules change and depend on your exact lake and parcel. Always confirm current requirements with the agency or utility that manages your waterway before construction.</p>'))
+
+    if has(r.get("FAQ Topics")):
+        sections.append(section("Common Questions This Dealer Answers", bullets(r["FAQ Topics"])))
+
+    if has(r.get("Related Resources")):
+        sections.append(section("Related Resources", link_list(r["Related Resources"])))
+
+    reviewed = r.get("Date Reviewed")
+    reviewed_txt = ""
+    if reviewed:
+        dt = datetime.date.fromisoformat(str(reviewed)[:10])
+        reviewed_txt = '<p class="dp-reviewed">Dealer information last reviewed %s.</p>' % dt.strftime("%B %-d, %Y")
+
+    cta_phone = ""
+    if d["phones"]:
+        num, digits, _ = d["phones"][0]
+        cta_phone = '<a class="dp-btn" href="tel:+1%s">Call %s</a>' % (digits, e(num))
+
+    others = []
+    for s in d["states"]:
+        for o in dealers:
+            if o is not d and s in o["states"] and o not in others:
+                others.append(o)
+    others = others[:6]
+    others_html = ""
+    if others:
+        others_html = section("Other Dealers Nearby", '<ul class="dp-mini">%s</ul>' % "".join(
+            '<li><a href="%s%s">%s</a> <span>%s, %s</span></li>' % (
+                prefix, dealer_url(o).lstrip("/"), e(o["name"]), e(o["city"]), e(o["st"])) for o in others))
+
+    body = """	<div class="dp-wrap">
+		<div class="dp-main">
+		<section class="dp-section dp-summary">
+			<p class="dp-badge">{aff}</p>
+			<h2>{name}</h2>
+			<p class="dp-lede">{lede}</p>
+			{facts}
+			<div class="dp-actions">{cta}<a class="dp-btn dp-btn-alt" href="#quote">Request a Quote</a></div>
+		</section>
+{sections}
+{others}
+		{reviewed}
+		<p class="dp-back"><a href="{prefix}{hub}/{sslug}/">&larr; All {state} dealers</a> &nbsp;|&nbsp; <a href="{prefix}{hub}/">Find a dealer in another state</a></p>
+		</div>
+		<aside class="dp-side" id="quote">
+			{quote}
+		</aside>
+	</div>""".format(
+        aff=e(r.get("Dealer Affiliation") or "Flotation Systems dealer"), name=e(d["name"]),
+        lede=e(lede(d)), facts=dl(facts), cta=cta_phone, sections="\n".join(sections), others=others_html,
+        reviewed=reviewed_txt, prefix=prefix, hub=HUB_DIR, sslug=state_slug(st_name), state=e(st_name),
+        quote=QUOTE_FORM)
+
+    ld = {
+        "@context": "https://schema.org", "@type": "HomeAndConstructionBusiness",
+        "name": d["name"], "url": SITE + canonical,
+        "description": lede(d),
+        "address": {"@type": "PostalAddress", "addressLocality": d["city"], "addressRegion": d["st"], "addressCountry": "US"},
+        "areaServed": [s for s in d["states"]],
+    }
+    m = re.match(r"\s*(\d[^,]*),", d["location"])
+    if m:
+        ld["address"]["streetAddress"] = m.group(1).strip()
+    z = re.search(r"\b[A-Z]{2}\s+(\d{5})\b", d["location"])
+    if z:
+        ld["address"]["postalCode"] = z.group(1)
+    if d["phones"]:
+        ld["telephone"] = "+1-" + d["phones"][0][0]
+
+    territory = strip_parens(str(r.get("Primary Service Territory") or ""))
+    desc = "%s is a Flotation Systems aluminum boat dock dealer in %s, %s serving %s. Services, service area, local permitting and contact details." % (
+        d["name"], d["city"], d["st"], territory[:90] if territory else STATES.get(d["st"], ""))
+    title = "%s | Aluminum Boat Dock Dealer in %s, %s | Flotation Systems" % (d["name"], d["city"], d["st"])
+    crumbs = [("Find a Dealer", prefix + HUB_DIR + "/", "/%s/" % HUB_DIR),
+              (st_name, prefix + HUB_DIR + "/" + state_slug(st_name) + "/", "/%s/%s/" % (HUB_DIR, state_slug(st_name))),
+              (d["name"], None)]
+    return page(prefix, title, desc, canonical, d["name"],
+                "Authorized aluminum boat dock dealer &bull; %s" % e(d["location"] if not re.match(r"\d", d["location"]) else "%s, %s" % (d["city"], d["st"])),
+                crumbs, body, ld)
+
+
+def lede(d):
+    r = d["row"]
+    terr = strip_parens(str(r.get("Primary Service Territory") or "")) if has(r.get("Primary Service Territory")) else ""
+    s = "%s is a Flotation Systems aluminum boat dock dealer based in %s, %s" % (d["name"], d["city"], d["st"])
+    if terr:
+        s += ", serving %s" % terr.replace(";", ",")
+    return s + "."
+
+
+# ---------------------------------------------------------------------- state page
+
+def state_page(state, members):
+    prefix = "../../"
+    canonical = "/%s/%s/" % (HUB_DIR, state_slug(state))
+    cards = []
+    for d in members:
+        r = d["row"]
+        terr = r.get("Primary Service Territory") if has(r.get("Primary Service Territory")) else ""
+        extra = r.get("Additional Service Territory") if has(r.get("Additional Service Territory")) else ""
+        core = r.get("Core Services") if has(r.get("Core Services")) else ""
+        href = prefix + dealer_url(d).lstrip("/")
+        based = "" if d["home_state"] == state else ' <span class="dp-note">(serves %s from %s)</span>' % (e(state), e(d["home_state"]))
+        cards.append("""			<li class="dp-card">
+				<h3><a href="{href}">{name}</a></h3>
+				<p class="dp-card-city">{city}, {st}{based}</p>
+				{terr}{extra}{core}{phone}
+				<p><a class="dp-btn dp-btn-small" href="{href}">View dealer profile &rarr;</a></p>
+			</li>""".format(
+            href=href, name=e(d["name"]), city=e(d["city"]), st=e(d["st"]), based=based,
+            terr='<p><strong>Territory:</strong> %s</p>' % e(terr) if terr else "",
+            extra='<p><strong>Also serves:</strong> %s</p>' % e(extra) if extra else "",
+            core='<p><strong>Services:</strong> %s</p>' % e(core.replace(";", ",")) if core else "",
+            phone='<p><strong>Phone:</strong> %s</p>' % phone_links(d) if d["phones"] else ""))
+    n = len(members)
+    body = """	<div class="dp-wrap">
+		<div class="dp-main">
+		<section class="dp-section">
+			<p>Flotation Systems has {n} authorized aluminum boat dock {word} serving {state}. Each dealer handles site assessment, dock design, installation and the local details of getting your dock on the water. Select a dealer below to see their full service area, services, permitting information and contact details.</p>
+			<p>Don't see your lake? Call us at <a href="tel:+18007111785">1.800.711.1785</a> or e-mail <a href="mailto:info@aluminumboatdocks.com">info@aluminumboatdocks.com</a> and we'll connect you with a pro.</p>
+		</section>
+		<ul class="dp-cards">
+{cards}
+		</ul>
+		<p class="dp-back"><a href="{prefix}{hub}/">&larr; Find a dealer in another state</a></p>
+		</div>
+		<aside class="dp-side" id="quote">
+			{quote}
+		</aside>
+	</div>""".format(n=n, word="dealer" if n == 1 else "dealers", state=e(state), cards="\n".join(cards),
+                      prefix=prefix, hub=HUB_DIR, quote=QUOTE_FORM)
+    ld = {
+        "@context": "https://schema.org", "@type": "ItemList",
+        "name": "Flotation Systems aluminum boat dock dealers in %s" % state,
+        "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": d["name"], "url": SITE + dealer_url(d)}
+                            for i, d in enumerate(members)],
+    }
+    title = "%s Aluminum Boat Dock Dealers | Flotation Systems, Inc." % state
+    desc = "Find a Flotation Systems aluminum boat dock dealer in %s. %d local %s: %s." % (
+        state, n, "dealer" if n == 1 else "dealers", ", ".join(d["name"] for d in members))
+    crumbs = [("Find a Dealer", prefix + HUB_DIR + "/", "/%s/" % HUB_DIR), (state, None)]
+    return page(prefix, title, desc[:300], canonical, "%s Boat Dock Dealers" % state,
+                "Authorized Flotation Systems aluminum dock dealers serving %s" % e(state), crumbs, body, ld)
+
+
+# ------------------------------------------------------------------------ sitemap
+
+def update_sitemap(urls):
+    path = os.path.join(ROOT, "sitemap.xml")
+    with open(path, encoding="utf-8") as f:
+        xml = f.read()
+    today = datetime.date.today().isoformat()
+    block = "  <!-- DEALER-PAGES:START (generated by _tools/build_dealer_pages.py) -->\n" + "".join(
+        "  <url>\n    <loc>%s%s</loc>\n    <lastmod>%s</lastmod>\n    <priority>%s</priority>\n  </url>\n" % (SITE, u, today, p)
+        for u, p in urls) + "  <!-- DEALER-PAGES:END -->\n"
+    if "DEALER-PAGES:START" in xml:
+        xml = re.sub(r"  <!-- DEALER-PAGES:START.*?DEALER-PAGES:END -->\n", lambda m: block, xml, flags=re.S)
+    else:
+        xml = xml.replace("</urlset>", block + "</urlset>")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(xml)
+
+
+# --------------------------------------------------------------------------- main
+
+def write(rel, content):
+    path = os.path.join(ROOT, rel)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(content)
+
+
+def main():
+    if len(sys.argv) > 1:
+        rows = load_xlsx(sys.argv[1])
+    else:
+        with open(DATA, encoding="utf-8") as f:
+            rows = json.load(f)
+    dealers = build_dealers(rows)
+    states = sorted({s for d in dealers for s in d["states"]})
+    urls = []
+    for state in states:
+        members = [d for d in dealers if state in d["states"]]
+        rel = "%s/%s/index.html" % (HUB_DIR, state_slug(state))
+        write(rel, state_page(state, members))
+        urls.append(("/%s/%s/" % (HUB_DIR, state_slug(state)), "0.7"))
+    for d in dealers:
+        write(dealer_url(d).lstrip("/") + "index.html", dealer_page(d, dealers))
+        urls.append((dealer_url(d), "0.6"))
+    update_sitemap(urls)
+    print("%d state pages, %d dealer pages" % (len(states), len(dealers)))
+    for d in dealers:
+        print("  %-50s %s" % (d["name"], dealer_url(d)))
+
+
+if __name__ == "__main__":
+    main()

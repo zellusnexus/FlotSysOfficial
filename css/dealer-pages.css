@@ -1,0 +1,138 @@
+/* State and dealer profile pages (find-aluminum-boat-dock-dealer/<state>/...) */
+.dp-breadcrumbs {
+	box-sizing: border-box;
+	max-width: 1700px;
+	margin: 0 auto;
+	padding: 10px 20px 0 20px;
+	font-family: 'Lato', sans-serif;
+	font-size: 11pt;
+	color: #555;
+	text-align: left;
+}
+.dp-breadcrumbs a { color: #627e81; text-decoration: none; }
+.dp-breadcrumbs a:hover { text-decoration: underline; }
+.dp-breadcrumbs .sep { margin: 0 6px; color: #999; }
+
+.dp-wrap {
+	box-sizing: border-box;
+	max-width: 1700px;
+	margin: 0 auto 80px auto;
+	padding: 20px;
+	display: flex;
+	gap: 40px;
+	align-items: flex-start;
+	color: #000;
+	text-align: left;
+	font-family: 'Lato', sans-serif;
+	font-size: 13pt;
+	line-height: 1.55;
+}
+.dp-main { flex: 2 1 0; min-width: 0; }
+.dp-side { flex: 1 1 0; min-width: 0; position: sticky; top: 20px; }
+.dp-wrap a { color: #627e81; }
+
+.dp-section {
+	background: #fff;
+	border: 2px solid #e7e7e7;
+	padding: 22px 26px;
+	margin-bottom: 24px;
+}
+.dp-section h2, .dp-quote h2 {
+	font-family: 'Lato', sans-serif;
+	color: #444;
+	margin: 0 0 14px 0;
+	border-bottom: 2px solid #627e81;
+	padding-bottom: 8px;
+	font-size: 19pt;
+}
+.dp-section ul { margin: 0; padding-left: 22px; }
+.dp-section li { margin: 3px 0; }
+.dp-section p { margin: 0 0 8px 0; }
+
+.dp-summary { border-color: #627e81; }
+.dp-summary h2 { border-bottom: none; padding-bottom: 0; margin-bottom: 6px; font-size: 24pt; }
+.dp-badge {
+	display: inline-block;
+	background: #627e81;
+	color: #fff;
+	font-size: 10pt;
+	letter-spacing: .05em;
+	text-transform: uppercase;
+	padding: 3px 10px;
+	margin: 0 0 10px 0 !important;
+}
+.dp-lede { font-size: 14pt; color: #333; }
+
+.dp-facts {
+	display: grid;
+	grid-template-columns: minmax(170px, 230px) 1fr;
+	gap: 10px 20px;
+	margin: 14px 0 0 0;
+}
+.dp-facts dt { font-weight: bold; color: #444; }
+.dp-facts dd { margin: 0; overflow-wrap: anywhere; }
+.dp-facts dd p:last-child { margin-bottom: 0; }
+
+.dp-note { font-size: 11pt; color: #666; }
+.dp-reviewed { font-size: 11pt; color: #666; margin: 0 0 10px 0; }
+.dp-back { font-size: 12pt; }
+
+.dp-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.dp-btn {
+	display: inline-block;
+	background: #627e81;
+	color: #fff !important;
+	text-decoration: none;
+	font-weight: bold;
+	padding: 11px 22px;
+	border: 2px solid #627e81;
+}
+.dp-btn:hover, .dp-btn:focus-visible { background: #4c6366; border-color: #4c6366; }
+.dp-btn-alt { background: #fff; color: #627e81 !important; }
+.dp-btn-alt:hover, .dp-btn-alt:focus-visible { background: #e7e7e7; }
+.dp-btn-small { padding: 7px 16px; font-size: 11pt; }
+
+.link-list { list-style: none; padding-left: 0 !important; }
+.link-list li { overflow-wrap: anywhere; }
+
+.dp-mini { list-style: none; padding-left: 0 !important; columns: 2; column-gap: 30px; }
+.dp-mini li { break-inside: avoid; margin-bottom: 8px; }
+.dp-mini span { display: block; font-size: 11pt; color: #666; }
+
+/* State page dealer cards */
+.dp-cards {
+	list-style: none;
+	margin: 0 0 24px 0;
+	padding: 0;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 20px;
+}
+.dp-card {
+	border: 2px solid #627e81;
+	background: #fff;
+	padding: 18px 22px;
+	display: flex;
+	flex-direction: column;
+	font-size: 12pt;
+}
+.dp-card h3 { margin: 0 0 4px 0; font-size: 16pt; }
+.dp-card h3 a { text-decoration: none; }
+.dp-card h3 a:hover { text-decoration: underline; }
+.dp-card p { margin: 0 0 6px 0; }
+.dp-card p:last-child { margin-top: auto; padding-top: 8px; }
+.dp-card-city { color: #444; font-weight: bold; }
+
+@media only screen and (max-width: 1100px) {
+	.dp-wrap { flex-direction: column; padding: 16px; gap: 20px; }
+	.dp-main, .dp-side { width: 100%; }
+	.dp-side { position: static; }
+}
+@media only screen and (max-width: 700px) {
+	.dp-cards { grid-template-columns: 1fr; }
+	.dp-facts { grid-template-columns: 1fr; gap: 2px; }
+	.dp-facts dd { margin-bottom: 10px; }
+	.dp-mini { columns: 1; }
+	.dp-section { padding: 16px; }
+	.dp-summary h2 { font-size: 19pt; }
+}
