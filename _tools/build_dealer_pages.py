@@ -193,10 +193,37 @@ def counties(v):
     return s, inferred
 
 
+# Research notes in the sheet about where a detail was found ("company
+# Facebook", "reviewed About page", "... not stated") are not shown on the site.
+SOURCE_NOTES = [
+    (r"\s*\((?:current )?company Facebook(?: address)?\)", ""),
+    (r"\s+(?:shown|documented) on company Facebook", ""),
+    (r"\s+shown in public company posts", ""),
+    (r";\s*additional lakes not named on reviewed About page", ""),
+    (r"\s*\(general construction services; dock-specific process not stated\)", ""),
+    (r";\s*application submission or guaranteed approval not stated", ""),
+]
+SHOWN_FIELDS = ["Location", "Primary Service Territory", "Additional Service Territory",
+                "Core Services", "Products and Features", "Local Expertise",
+                "Site-Specific Planning", "Permitting Assistance"]
+
+
+def scrub_source_notes(r):
+    r = dict(r)
+    for k in SHOWN_FIELDS:
+        v = r.get(k)
+        if isinstance(v, str):
+            for pat, sub in SOURCE_NOTES:
+                v = re.sub(pat, sub, v)
+            r[k] = v
+    return r
+
+
 def build_dealers(rows):
     dealers = []
     used = set()
     for r in rows:
+        r = scrub_source_notes(r)
         name = r["Business Name"].strip()
         slug = slugify(name)
         while slug in used:
@@ -540,11 +567,6 @@ def dealer_page(d, dealers):
                                 '\n\t\t\t<p class="dp-note">Permitting rules change and depend on your exact lake and parcel. Always confirm current requirements with the agency or utility that manages your waterway before construction.</p>'))
 
 
-    reviewed = r.get("Date Reviewed")
-    reviewed_txt = ""
-    if reviewed:
-        dt = datetime.date.fromisoformat(str(reviewed)[:10])
-        reviewed_txt = '<p class="dp-reviewed">Dealer information last reviewed %s.</p>' % dt.strftime("%B %-d, %Y")
 
 
     others = []
@@ -576,7 +598,6 @@ def dealer_page(d, dealers):
 		</section>
 {sections}
 {others}
-		{reviewed}
 		<p class="dp-back"><a href="{prefix}{hub}/{sslug}/">&larr; All {state} dealers</a> &nbsp;|&nbsp; <a href="{prefix}{hub}/">Find a dealer in another state</a></p>
 		</div>
 		<aside class="dp-side" id="quote">
@@ -585,7 +606,7 @@ def dealer_page(d, dealers):
 	</div>""".format(
         aff=e(r.get("Dealer Affiliation") or "Flotation Systems dealer"), name=e(d["name"]),
         lede=e(lede(d)), facts=dl(facts), sections="\n".join(sections), others=others_html,
-        reviewed=reviewed_txt, prefix=prefix, hub=HUB_DIR, sslug=state_slug(st_name), state=e(st_name),
+        prefix=prefix, hub=HUB_DIR, sslug=state_slug(st_name), state=e(st_name),
         quote=QUOTE_FORM)
 
     ld = {
