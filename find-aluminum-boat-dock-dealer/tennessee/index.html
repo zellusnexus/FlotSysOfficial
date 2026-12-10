@@ -17,7 +17,7 @@
 	<link rel="stylesheet" href="../../css/menuham.css" type="text/css">
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Lato|Roboto+Condensed&display=swap">
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Muli:wght@300;500;700&display=swap">
-	<link rel="stylesheet" href="../../css/dealer-pages.css?v=3e789059" type="text/css">
+	<link rel="stylesheet" href="../../css/dealer-pages.css?v=2ce6a600" type="text/css">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -353,6 +353,26 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 				></iframe>
 				<script src="https://link.law-click.com/js/form_embed.js"></script>
 			</div>
+			<script>
+			/* Keep the quote form in view while scrolling only when all of it fits
+			   below the site's sticky nav bar; otherwise let it scroll with the
+			   page so every field and the submit button can be reached. */
+			(function () {
+				var side = document.currentScript.parentNode, wrap = side.parentNode;
+				function update() {
+					var bar = document.getElementById("topbar");
+					var top = (bar ? bar.getBoundingClientRect().height : 0) + 16;
+					var desktop = window.matchMedia("(min-width: 1101px)").matches;
+					var fits = side.offsetHeight + top + 16 <= window.innerHeight;
+					side.style.top = top + "px";
+					wrap.classList.toggle("dp-sticky", desktop && fits);
+				}
+				update();
+				window.addEventListener("resize", update);
+				window.addEventListener("load", update);
+				if (window.ResizeObserver) { new ResizeObserver(update).observe(side); }
+			})();
+			</script>
 		</aside>
 	</div>
 </div>

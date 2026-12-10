@@ -335,7 +335,27 @@ QUOTE_FORM = """<div class="dp-quote">
 					title="FSI Quick Get a Quote Dealer Page Form"
 				></iframe>
 				<script src="https://link.law-click.com/js/form_embed.js"></script>
-			</div>"""
+			</div>
+			<script>
+			/* Keep the quote form in view while scrolling only when all of it fits
+			   below the site's sticky nav bar; otherwise let it scroll with the
+			   page so every field and the submit button can be reached. */
+			(function () {
+				var side = document.currentScript.parentNode, wrap = side.parentNode;
+				function update() {
+					var bar = document.getElementById("topbar");
+					var top = (bar ? bar.getBoundingClientRect().height : 0) + 16;
+					var desktop = window.matchMedia("(min-width: 1101px)").matches;
+					var fits = side.offsetHeight + top + 16 <= window.innerHeight;
+					side.style.top = top + "px";
+					wrap.classList.toggle("dp-sticky", desktop && fits);
+				}
+				update();
+				window.addEventListener("resize", update);
+				window.addEventListener("load", update);
+				if (window.ResizeObserver) { new ResizeObserver(update).observe(side); }
+			})();
+			</script>"""
 
 
 def page(prefix, title, description, canonical, h1, tagline, breadcrumbs, body, jsonld):

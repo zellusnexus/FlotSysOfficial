@@ -28,7 +28,10 @@
 	line-height: 1.55;
 }
 .dp-main { flex: 2 1 0; min-width: 0; }
-.dp-side { flex: 1 1 0; min-width: 0; position: sticky; top: 20px; }
+/* .dp-sticky is set by a script on the page only when the whole quote form
+   fits in the window below the nav bar. */
+.dp-side { flex: 1 1 0; min-width: 0; }
+.dp-sticky .dp-side { position: sticky; }
 .dp-wrap a { color: #627e81; }
 
 .dp-section {
@@ -193,11 +196,9 @@
 .dp-card p:last-child { margin-top: auto; padding-top: 8px; }
 .dp-card-city { color: #444; font-weight: bold; }
 
-/* Above 1100px the quote form stays in view beside the content (sticky
-   sidebar), so the summary's "Request a Quote" button is not needed there. */
-@media only screen and (min-width: 1101px) {
-	.dp-summary .dp-actions { display: none; }
-}
+/* While the quote form stays in view beside the content, the summary's
+   "Request a Quote" button is not needed. */
+.dp-sticky .dp-summary .dp-actions { display: none; }
 @media only screen and (max-width: 1100px) {
 	.dp-wrap { flex-direction: column; padding: 16px; gap: 20px; }
 	.dp-main, .dp-side { width: 100%; }
