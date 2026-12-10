@@ -77,7 +77,6 @@
 .dp-facts dd p:last-child { margin-bottom: 0; }
 
 .dp-note { font-size: 11pt; color: #666; }
-.dp-reviewed { font-size: 11pt; color: #666; margin: 0 0 10px 0; }
 .dp-back { font-size: 12pt; }
 
 .dp-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
