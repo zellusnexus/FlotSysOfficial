@@ -96,6 +96,30 @@ def cap(s):
     return s[:1].upper() + s[1:] if s and not s.startswith("http") else s
 
 
+def _lower_first(item):
+    """Lower-case an item's first letter when it continues a sentence, but keep
+    names and acronyms as they are ("Lake Norman", "Town of Lake Lure", "CAD")."""
+    words = item.split()
+    if not words:
+        return item
+    w, nxt = words[0], (words[1] if len(words) > 1 else "")
+    if (not w[:1].isupper() or w.isupper() or any(c.isdigit() for c in w)
+            or nxt[:1].isupper() or w in ("Town", "City", "County")):
+        return item
+    return w[:1].lower() + w[1:] + item[len(w):]
+
+
+def sentence(v):
+    """'a; b; c' -> 'A, b and c.'"""
+    items = split_list(v)
+    items = [cap(items[0])] + [_lower_first(i) for i in items[1:]]
+    if len(items) == 1:
+        s = items[0]
+    else:
+        s = ", ".join(items[:-1]) + " and " + items[-1]
+    return s if s[-1:] in ".!?)" else s + "."
+
+
 def parse_location(loc):
     """Return (display location, city, state abbreviation)."""
     clean = strip_parens(loc)
@@ -421,13 +445,22 @@ def dealer_page(d, dealers):
     if area:
         sections.append(section("Service Area", dl(area)))
 
-    svc = []
-    for k, label in [("Core Services", "Core services"), ("Products and Features", "Products and features"),
-                     ("Local Expertise", "Local expertise"), ("Site-Specific Planning", "Site-specific planning")]:
+    # Services & Products: short items (services, products) as pill tags;
+    # descriptive ones (local expertise, planning) as a sentence each.
+    pills = []
+    for k, label in [("Core Services", "Core services"), ("Products and Features", "Products and features")]:
         if has(r.get(k)):
-            svc.append((label, bullets(r[k])))
-    if svc:
-        sections.append(section("Services & Products", dl(svc)))
+            pills.append('<h3 class="dp-svc-label">%s</h3><ul class="dp-pills">%s</ul>' % (
+                e(label), "".join("<li>%s</li>" % linkify(cap(i)) for i in split_list(r[k]))))
+    notes = []
+    for k, label in [("Local Expertise", "Local expertise"), ("Site-Specific Planning", "Site-specific planning")]:
+        if has(r.get(k)):
+            notes.append('<div><h3 class="dp-svc-label">%s</h3><p>%s</p></div>' % (e(label), linkify(sentence(r[k]))))
+    if pills or notes:
+        inner = "".join(pills)
+        if notes:
+            inner += '<div class="dp-svc-notes%s">%s</div>' % ("" if pills else " dp-svc-notes-only", "".join(notes))
+        sections.append(section("Services & Products", inner))
 
     permit = []
     if has(r.get("Local Permitting Requirements")):
