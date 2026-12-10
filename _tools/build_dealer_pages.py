@@ -96,6 +96,50 @@ def cap(s):
     return s[:1].upper() + s[1:] if s and not s.startswith("http") else s
 
 
+PILL_MAX = 60  # longer items read better as a sentence than as a pill
+
+
+def label_h3(text):
+    return '<h3 class="dp-svc-label">%s</h3>' % e(text)
+
+
+def pill_list(items, solid=False):
+    return '<ul class="dp-pills%s">%s</ul>' % (" dp-pills-solid" if solid else "",
+                                              "".join("<li>%s</li>" % linkify(cap(i)) for i in items))
+
+
+def pills_or_text(items, solid=False):
+    if items and all(len(i) <= PILL_MAX for i in items):
+        return pill_list(items, solid)
+    return "<p>%s</p>" % linkify(sentence("; ".join(items), lower=False))
+
+
+def territory_items(v):
+    """Split a territory on semicolons; a single comma list ("Boone, Watauga")
+    splits on commas only when every piece is a short name."""
+    items = split_list(v)
+    if len(items) == 1 and "," in items[0]:
+        parts = [p.strip() for p in items[0].split(",") if p.strip()]
+        if all(len(p.split()) <= 3 and not re.fullmatch(r"[A-Z]{2}", p) for p in parts):
+            items = parts
+    return items
+
+
+def notes_block(blocks, divided=True):
+    return '<div class="dp-svc-notes%s">%s</div>' % ("" if divided else " dp-svc-notes-only", "".join(blocks))
+
+
+def source_pills(v):
+    urls = URL_RE.findall(str(v))
+    hosts = [re.sub(r"^www\.", "", re.sub(r"^https?://", "", u).split("/")[0]) for u in urls]
+    out, seen = [], {}
+    for u, h in zip(urls, hosts):
+        seen[h] = seen.get(h, 0) + 1
+        label = h + (" &mdash; source %d" % seen[h] if hosts.count(h) > 1 else "")
+        out.append('<li><a href="%s" rel="nofollow noopener" target="_blank">%s <span aria-hidden="true">&#8599;</span></a></li>' % (e(u), label))
+    return '<ul class="dp-pills dp-pills-links">%s</ul>' % "".join(out)
+
+
 def _lower_first(item):
     """Lower-case an item's first letter when it continues a sentence, but keep
     names and acronyms as they are ("Lake Norman", "Town of Lake Lure", "CAD")."""
@@ -109,10 +153,10 @@ def _lower_first(item):
     return w[:1].lower() + w[1:] + item[len(w):]
 
 
-def sentence(v):
-    """'a; b; c' -> 'A, b and c.'"""
+def sentence(v, lower=True):
+    """'a; b; c' -> 'A, b and c.' (lower=False keeps each item's capitals, for place names)"""
     items = split_list(v)
-    items = [cap(items[0])] + [_lower_first(i) for i in items[1:]]
+    items = [cap(items[0])] + [_lower_first(i) if lower else i for i in items[1:]]
     if len(items) == 1:
         s = items[0]
     else:
@@ -432,46 +476,47 @@ def dealer_page(d, dealers):
     ]
 
     sections = []
-    area = []
+    # Service Area: lakes as pills (primary solid, additional outlined);
+    # counties as text below a divider.
+    area = ""
     if has(r.get("Primary Service Territory")):
-        area.append(("Primary service territory", bullets(r["Primary Service Territory"])))
+        area += label_h3("Primary service territory") + pills_or_text(territory_items(r["Primary Service Territory"]), solid=True)
     if has(r.get("Additional Service Territory")):
-        area.append(("Additional service territory", bullets(r["Additional Service Territory"])))
+        area += label_h3("Also serves") + pills_or_text(territory_items(r["Additional Service Territory"]))
     cty, inferred = counties(r.get("Counties Served"))
     if cty:
         label = "Counties served" + (" (approximate)" if inferred else "")
         note = '<p class="dp-note">Approximate counties around the waterways this dealer serves. Contact the dealer to confirm service at your address.</p>' if inferred else ""
-        area.append((label, "<p>%s</p>%s" % (e(cty), note)))
+        area += notes_block(['<div>%s<p>%s</p>%s</div>' % (label_h3(label), e(cty), note)], bool(area))
     if area:
-        sections.append(section("Service Area", dl(area)))
+        sections.append(section("Service Area", area))
 
     # Services & Products: short items (services, products) as pill tags;
     # descriptive ones (local expertise, planning) as a sentence each.
     pills = []
     for k, label in [("Core Services", "Core services"), ("Products and Features", "Products and features")]:
         if has(r.get(k)):
-            pills.append('<h3 class="dp-svc-label">%s</h3><ul class="dp-pills">%s</ul>' % (
-                e(label), "".join("<li>%s</li>" % linkify(cap(i)) for i in split_list(r[k]))))
+            pills.append(label_h3(label) + pill_list(split_list(r[k])))
     notes = []
     for k, label in [("Local Expertise", "Local expertise"), ("Site-Specific Planning", "Site-specific planning")]:
         if has(r.get(k)):
-            notes.append('<div><h3 class="dp-svc-label">%s</h3><p>%s</p></div>' % (e(label), linkify(sentence(r[k]))))
+            notes.append('<div>%s<p>%s</p></div>' % (label_h3(label), linkify(sentence(r[k]))))
     if pills or notes:
-        inner = "".join(pills)
-        if notes:
-            inner += '<div class="dp-svc-notes%s">%s</div>' % ("" if pills else " dp-svc-notes-only", "".join(notes))
+        inner = "".join(pills) + (notes_block(notes, bool(pills)) if notes else "")
         sections.append(section("Services & Products", inner))
 
-    permit = []
+    # Permits & Approvals: requirements in a shaded callout, dealer assistance
+    # as a sentence, sources as link pills.
+    permit = ""
     if has(r.get("Local Permitting Requirements")):
-        permit.append(("Local permitting requirements", "<p>%s</p>" % linkify(r["Local Permitting Requirements"])))
+        permit += label_h3("Local permitting requirements") + '<div class="dp-callout"><p>%s</p></div>' % linkify(r["Local Permitting Requirements"])
     assist = split_permitting(r.get("Permitting Assistance"))
     if assist:
-        permit.append(("Dealer permitting assistance", bullets(assist)))
+        permit += label_h3("Dealer permitting assistance") + "<p>%s</p>" % linkify(sentence(assist))
     if has(r.get("Permitting Sources")):
-        permit.append(("Permitting sources", link_list(r["Permitting Sources"])))
+        permit += label_h3("Permitting sources") + source_pills(r["Permitting Sources"])
     if permit:
-        sections.append(section("Permits & Approvals", dl(permit) +
+        sections.append(section("Permits & Approvals", permit +
                                 '\n\t\t\t<p class="dp-note">Permitting rules change and depend on your exact lake and parcel. Always confirm current requirements with the agency or utility that manages your waterway before construction.</p>'))
 
     if has(r.get("FAQ Topics")):
