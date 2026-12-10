@@ -295,6 +295,7 @@ def page(prefix, title, description, canonical, h1, tagline, breadcrumbs, body, 
 <title>{title}</title>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="format-detection" content="telephone=no">
 	<meta name="description" content="{desc}">
 	<meta name="robots" content="index,follow">
 	<meta content="Copyright Flotation Systems, Inc., Cullman, AL" name="copyright">
@@ -378,10 +379,7 @@ def contact_line(r):
     if name is None:
         m = re.search(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", r.get("Contact Notes") or "")
         name, email = "", m.group(0) if m else ""
-    parts = [e(name)] if name else []
-    if email:
-        parts.append('<a href="mailto:%s">%s</a>' % (e(email), e(email)))
-    return ", ".join(parts)
+    return ", ".join(e(x) for x in (name, email) if x)
 
 
 def section(title, inner, cls=""):
@@ -401,11 +399,7 @@ def dealer_page(d, dealers):
 
     facts = [
         ("Dealer status", e(r.get("Dealer Affiliation") or "")),
-        ("Location", e(d["location"])),
-        ("Phone", phone_links(d) + "".join(
-            ' <span class="dp-note">(%s)</span>' % e(n) for _, _, n in d["phones"][:1] if n and len(d["phones"]) == 1)),
         ("Contact", contact_line(r)),
-        ("How to request a quote", linkify(r["Quote Requests"]) if has(r.get("Quote Requests")) else ""),
         ("States served", ", ".join('<a href="%s%s/%s/">%s</a>' % (prefix, HUB_DIR, state_slug(s), e(s)) for s in d["states"])),
     ]
 
@@ -455,10 +449,11 @@ def dealer_page(d, dealers):
         dt = datetime.date.fromisoformat(str(reviewed)[:10])
         reviewed_txt = '<p class="dp-reviewed">Dealer information last reviewed %s.</p>' % dt.strftime("%B %-d, %Y")
 
-    cta_phone = ""
+    # Phone numbers are shown as plain text below the summary, not as links.
+    phone_txt = ""
     if d["phones"]:
-        num, digits, _ = d["phones"][0]
-        cta_phone = '<a class="dp-btn" href="tel:+1%s">Call %s</a>' % (digits, e(num))
+        phone_txt = '<p class="dp-phone"><strong>Phone:</strong> %s</p>' % ", ".join(
+            e(num) for num, _, _ in d["phones"])
 
     others = []
     for s in d["states"]:
@@ -479,7 +474,8 @@ def dealer_page(d, dealers):
 			<h2>{name}</h2>
 			<p class="dp-lede">{lede}</p>
 			{facts}
-			<div class="dp-actions">{cta}<a class="dp-btn dp-btn-alt" href="#quote">Request a Quote</a></div>
+			{phone}
+			<div class="dp-actions"><a class="dp-btn dp-btn-alt" href="#quote">Request a Quote</a></div>
 		</section>
 {sections}
 {others}
@@ -491,7 +487,7 @@ def dealer_page(d, dealers):
 		</aside>
 	</div>""".format(
         aff=e(r.get("Dealer Affiliation") or "Flotation Systems dealer"), name=e(d["name"]),
-        lede=e(lede(d)), facts=dl(facts), cta=cta_phone, sections="\n".join(sections), others=others_html,
+        lede=e(lede(d)), facts=dl(facts), phone=phone_txt, sections="\n".join(sections), others=others_html,
         reviewed=reviewed_txt, prefix=prefix, hub=HUB_DIR, sslug=state_slug(st_name), state=e(st_name),
         quote=QUOTE_FORM)
 

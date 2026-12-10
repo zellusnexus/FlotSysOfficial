@@ -136,3 +136,5 @@
 	.dp-section { padding: 16px; }
 	.dp-summary h2 { font-size: 19pt; }
 }
+
+.dp-summary .dp-phone { margin: 18px 0 0 0 !important; }
