@@ -385,6 +385,10 @@ QUOTE_FORM = """<div class="dp-quote">
 			</script>"""
 
 
+# The form embed alone (iframe + provider script), for the dealer page quote band.
+QUOTE_EMBED = QUOTE_FORM[QUOTE_FORM.index("<iframe"):QUOTE_FORM.index("</div>")].rstrip()
+
+
 def page(prefix, title, description, canonical, h1, tagline, breadcrumbs, body, jsonld):
     header, footer = site_chrome(prefix)
     crumbs = []
@@ -522,7 +526,7 @@ def dealer_page(d, dealers):
         ("Phone", ", ".join(e(num) for num, _, _ in d["phones"])),
     ]
 
-    sections = []
+    blocks = {}
     # Service Area: lakes as pills (primary solid, additional outlined);
     # counties as text below a divider.
     area = ""
@@ -536,7 +540,7 @@ def dealer_page(d, dealers):
         note = '<p class="dp-note">Approximate counties around the waterways this dealer serves. Contact the dealer to confirm service at your address.</p>' if inferred else ""
         area += notes_block(['<div>%s<p>%s</p>%s</div>' % (label_h3(label), e(cty), note)], bool(area))
     if area:
-        sections.append(section("Service Area", area))
+        blocks["area"] = section("Service Area", area)
 
     # Services & Products: short items (services, products) as pill tags;
     # descriptive ones (local expertise, planning) as a sentence each.
@@ -550,7 +554,7 @@ def dealer_page(d, dealers):
             notes.append('<div>%s<p>%s</p></div>' % (label_h3(label), linkify(sentence(r[k]))))
     if pills or notes:
         inner = "".join(pills) + (notes_block(notes, bool(pills)) if notes else "")
-        sections.append(section("Services & Products", inner))
+        blocks["svc"] = section("Services & Products", inner)
 
     # Permits & Approvals: requirements in a shaded callout, dealer assistance
     # as a sentence, sources as link pills.
@@ -563,7 +567,7 @@ def dealer_page(d, dealers):
     if has(r.get("Permitting Sources")):
         permit += label_h3("Permitting sources") + source_pills(r["Permitting Sources"])
     if permit:
-        sections.append(section("Permits & Approvals", permit +
+        blocks["permit"] = (section("Permits & Approvals", permit +
                                 '\n\t\t\t<p class="dp-note">Permitting rules change and depend on your exact lake and parcel. Always confirm current requirements with the agency or utility that manages your waterway before construction.</p>'))
 
 
@@ -587,27 +591,54 @@ def dealer_page(d, dealers):
                     prefix, dealer_url(o).lstrip("/"), e(o["name"]), e(o["city"]), e(o["st"]), terr_html))
         others_html = section("Other Dealers Nearby", '<ul class="dp-mini">%s</ul>' % "".join(boxes))
 
-    body = """	<div class="dp-wrap">
-		<div class="dp-main">
-		<section class="dp-section dp-summary">
+    summary = """		<section class="dp-section dp-summary">
 			<p class="dp-badge">{aff}</p>
 			<h2>{name}</h2>
 			<p class="dp-lede">{lede}</p>
 			{facts}
-			<div class="dp-actions"><a class="dp-btn dp-btn-alt" href="#quote">Request a Quote</a></div>
-		</section>
-{sections}
+			<div class="dp-actions"><a class="dp-btn" href="#quote">Request a Quote</a></div>
+		</section>""".format(aff=e(r.get("Dealer Affiliation") or "Flotation Systems dealer"),
+                             name=e(d["name"]), lede=e(lede(d)), facts=dl(facts))
+
+    # Layout: [summary | service area], [services | permits], full-width quote
+    # band, other dealers. A pair with one missing card shows the other full width.
+    def row(*cards):
+        cards = [c for c in cards if c]
+        if len(cards) == 2:
+            return '\t\t<div class="dp-row">\n%s\n\t\t</div>' % "\n".join(cards)
+        return "\n".join(cards)
+
+    phone = d["phones"][0][0] if d["phones"] else ""
+    quote_band = """		<section class="dp-section dp-qband" id="quote">
+			<div class="dp-qband-pitch">
+				<p class="dp-qband-kicker">Free, no-obligation quote</p>
+				<h2>Get a quote from {name}</h2>
+				<p>Tell us about your waterfront and your project, and {name} will follow up with you.</p>
+				<h3 class="dp-svc-label">What happens next</h3>
+				<ol class="dp-steps">
+					<li>Fill out the form with your contact details and project.</li>
+					<li>Your request goes to {name}, the Flotation Systems dealer for your area.</li>
+					<li>They contact you to talk through design, pricing and installation.</li>
+				</ol>
+				{call}
+			</div>
+			<div class="dp-qband-form">
+				{embed}
+			</div>
+		</section>""".format(name=e(d["name"]), embed=QUOTE_EMBED,
+                             call='<p class="dp-qband-call">Prefer to talk? Call <strong>%s</strong></p>' % e(phone) if phone else "")
+
+    body = """	<div class="dp-wrap dp-wrap-single">
+		<div class="dp-main">
+{rows}
+{quote}
 {others}
 		<p class="dp-back"><a href="{prefix}{hub}/{sslug}/">&larr; All {state} dealers</a> &nbsp;|&nbsp; <a href="{prefix}{hub}/">Find a dealer in another state</a></p>
 		</div>
-		<aside class="dp-side" id="quote">
-			{quote}
-		</aside>
 	</div>""".format(
-        aff=e(r.get("Dealer Affiliation") or "Flotation Systems dealer"), name=e(d["name"]),
-        lede=e(lede(d)), facts=dl(facts), sections="\n".join(sections), others=others_html,
-        prefix=prefix, hub=HUB_DIR, sslug=state_slug(st_name), state=e(st_name),
-        quote=QUOTE_FORM)
+        rows="\n".join(x for x in (row(summary, blocks.get("area")), row(blocks.get("svc"), blocks.get("permit"))) if x),
+        quote=quote_band, others=others_html,
+        prefix=prefix, hub=HUB_DIR, sslug=state_slug(st_name), state=e(st_name))
 
     ld = {
         "@context": "https://schema.org", "@type": "HomeAndConstructionBusiness",

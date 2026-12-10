@@ -47,6 +47,7 @@
 	border-bottom: 2px solid #627e81;
 	padding-bottom: 8px;
 	font-size: 19pt;
+	max-width: none;
 }
 .dp-section ul { margin: 0; padding-left: 22px; }
 .dp-section li { margin: 3px 0; }
@@ -195,17 +196,46 @@
 .dp-card p:last-child { margin-top: auto; padding-top: 8px; }
 .dp-card-city { color: #444; font-weight: bold; }
 
-/* Desktop (form in the sidebar beside the content): no "Request a Quote"
-   button in the summary. Below 1100px the form sits under the content and
-   the button jumps to it. */
-@media only screen and (min-width: 1101px) {
-	.dp-summary .dp-actions { display: none; }
+/* Dealer profile layout: single column of cards, some paired side by side,
+   with the quote form in a full-width band. */
+.dp-wrap.dp-wrap-single { display: block; max-width: 1240px; }
+.dp-row {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 24px;
+	margin-bottom: 24px;
 }
+.dp-row > .dp-section { margin: 0; }
+.dp-qband {
+	display: grid;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+	gap: 40px;
+	background: #eef3f3;
+	border-color: #627e81;
+	scroll-margin-top: 130px;
+}
+.dp-section.dp-qband h2 { border-bottom: 0; padding-bottom: 0; margin: 4px 0 12px 0; font-size: 22pt; text-align: left; }
+.dp-qband-kicker {
+	text-transform: uppercase;
+	letter-spacing: .08em;
+	font-size: 10.5pt;
+	font-weight: bold;
+	color: #627e81;
+	margin: 0 !important;
+}
+.dp-qband .dp-svc-label { margin-top: 22px; }
+.dp-steps { margin: 0; padding-left: 22px !important; }
+.dp-steps li { margin: 8px 0; }
+.dp-qband-call { margin-top: 22px !important; padding-top: 16px; border-top: 1px solid #cfdada; }
+.dp-qband-form { min-width: 0; }
+.dp-qband-form iframe { display: block; min-height: 779px; }
 @media only screen and (max-width: 1100px) {
 	.dp-wrap { flex-direction: column; padding: 16px; gap: 20px; }
 	.dp-main, .dp-side { width: 100%; }
 	.dp-side { position: static; }
 	.dp-mini { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.dp-row, .dp-qband { grid-template-columns: 1fr; }
+	.dp-qband { gap: 20px; }
 }
 @media only screen and (max-width: 700px) {
 	.dp-cards { grid-template-columns: 1fr; }
