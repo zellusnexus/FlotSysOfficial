@@ -653,55 +653,79 @@ def lede(d):
 
 # ---------------------------------------------------------------------- state page
 
-def bare_lake(item):
-    return re.sub(r"^Exclusive:\s*", "", item).strip()
+STATE_SEARCH_JS = """<script>
+	/* Hide dealer tiles that don't match the search box. */
+	(function () {
+		var box = document.getElementById("dp-st-q");
+		if (!box) { return; }
+		var tiles = [].slice.call(document.querySelectorAll(".dp-st-tile"));
+		var none = document.querySelector(".dp-st-none");
+		box.addEventListener("input", function () {
+			var q = box.value.trim().toLowerCase(), shown = 0;
+			tiles.forEach(function (t) {
+				var ok = !q || t.getAttribute("data-search").indexOf(q) >= 0;
+				t.hidden = !ok;
+				if (ok) { shown++; }
+			});
+			none.hidden = shown > 0;
+		});
+	})();
+	</script>"""
+
+
+def search_example(state, members):
+    """A lake and town from one dealer based in the state, for the search box hint."""
+    for d in sorted(members, key=lambda d: d["home_state"] != state):
+        for lake in territory_items(d["row"].get("Primary Service Territory") or ""):
+            if has(lake) and len(lake) <= 25 and not lake.startswith("Exclusive"):
+                return "%s, %s" % (cap(lake), d["city"])
+    return members[0]["city"]
 
 
 def state_page(state, members):
     prefix = "../../"
     canonical = "/%s/%s/" % (HUB_DIR, state_slug(state))
-    rows, lake_to = [], {}
+    tiles = []
     for d in members:
         r = d["row"]
         href = prefix + dealer_url(d).lstrip("/")
         prim = territory_items(r["Primary Service Territory"]) if has(r.get("Primary Service Territory")) else []
-        for item in prim:
-            if len(item) <= PILL_MAX:
-                lake_to.setdefault(cap(bare_lake(item)), d["slug"])
+        extra = split_list(r["Additional Service Territory"]) if has(r.get("Additional Service Territory")) else []
         core = [cap(c.strip()) for c in re.split(r"[;,]", r.get("Core Services") or "") if c.strip()] \
             if has(r.get("Core Services")) else []
-        based = "" if d["home_state"] == state else ' <span class="dp-note">(serves %s from %s)</span>' % (e(state), e(d["home_state"]))
-        rows.append("""				<li class="dp-st-row" id="dealer-{slug}">
-					<div class="dp-st-who"><h3><a href="{href}">{name}</a></h3><p class="dp-st-city">{city}, {st}{based}</p></div>
-					<div class="dp-st-what">{terr}{svc}</div>
-					<a class="dp-btn dp-btn-small" href="{href}">View profile &rarr;</a>
-				</li>""".format(
-            slug=d["slug"], href=href, name=e(d["name"]), city=e(d["city"]), st=e(d["st"]), based=based,
-            terr=pills_or_text(prim, solid=True) if prim else "",
-            svc='<p class="dp-st-svc">%s</p>' % e(", ".join(core[:5])) if core else ""))
+        based = "" if d["home_state"] == state else " (serves %s from %s)" % (e(state), e(d["home_state"]))
+        search = " ".join(prim + extra + core + [d["name"], d["city"]]).lower()
+        tiles.append("""			<li class="dp-section dp-st-tile" data-search="{search}">
+				<div class="dp-st-head"><h3><a href="{href}">{name}</a></h3><p>{city}, {st}{based}</p></div>
+				<div class="dp-st-body">
+					{terr}{svc}
+					<p class="dp-st-go"><a class="dp-btn dp-btn-small" href="{href}">View dealer profile &rarr;</a></p>
+				</div>
+			</li>""".format(
+            search=e(search), href=href, name=e(d["name"]), city=e(d["city"]), st=e(d["st"]), based=based,
+            terr=(label_h3("Service territory") + pills_or_text(prim)) if prim else "",
+            svc=(label_h3("Services") + '<p class="dp-st-svc">%s</p>' % e(", ".join(core[:5]))) if core else ""))
     n = len(members)
     word = "dealer" if n == 1 else "dealers"
-    stats = [(str(n), "authorized %s in %s" % (word, e(state)))]
-    if len(lake_to) > 1:
-        stats.append((str(len(lake_to)), "lakes and rivers covered"))
-    stats.append(('<a href="tel:+18007111785">1.800.711.1785</a>', "Call Flotation Systems to be matched"))
-    lakes = ""
-    if n > 1 and len(lake_to) > 1:
-        lakes = section("Jump to Your Lake", '<ul class="dp-pills dp-pills-links">%s</ul>' % "".join(
-            '<li><a href="#dealer-%s">%s</a></li>' % (slug, e(lake)) for lake, slug in sorted(lake_to.items())))
-    body = """	<div class="dp-wrap dp-wrap-single">
+    search_box = "" if n < 3 else """<div class="dp-st-search">
+				<label for="dp-st-q">Find a dealer by lake, river or town</label>
+				<input id="dp-st-q" type="search" placeholder="e.g. %s" autocomplete="off">
+				<p class="dp-st-none" hidden>No dealers match. Try another lake or town, or call us at <a href="tel:+18007111785">1.800.711.1785</a>.</p>
+			</div>""" % e(search_example(state, members))
+    body = """	<div class="dp-wrap dp-wrap-single dp-state">
 		<div class="dp-main">
 		<section class="dp-section">
-			<ul class="dp-stats">{stats}</ul>
-			<p>Flotation Systems has {n} authorized aluminum boat dock {word} serving {state}. Each dealer handles site assessment, dock design, installation and the local details of getting your dock on the water. Select a dealer below to see their full service area, services, permitting information and contact details.</p>
+			<div class="dp-st-intro{solo}">
+			<div>
+				<p>Flotation Systems has {n} authorized aluminum boat dock {word} serving {state}. Each dealer handles site assessment, dock design, installation and the local details of getting your dock on the water.</p>
+				<p>Don't see your lake? Call us at <a href="tel:+18007111785">1.800.711.1785</a> or e-mail <a href="mailto:info@aluminumboatdocks.com">info@aluminumboatdocks.com</a> and we'll connect you with a pro.</p>
+			</div>
+			{search}
+			</div>
 		</section>
-		{lakes}
-		<section class="dp-section dp-st-list">
-			<h2>All {state} Dealers</h2>
-			<ul class="dp-st-rows">
-{rows}
-			</ul>
-		</section>
+		<ul class="dp-st-grid">
+{tiles}
+		</ul>
 		<section class="dp-section dp-st-quote" id="quote">
 			<h2>Request a Quote</h2>
 			<div class="dp-st-quote-grid">
@@ -716,9 +740,10 @@ def state_page(state, members):
 		</section>
 		<p class="dp-back"><a href="{prefix}{hub}/">&larr; Find a dealer in another state</a></p>
 		</div>
-	</div>""".format(n=n, word=word, state=e(state),
-                      stats="".join("<li><strong>%s</strong><span>%s</span></li>" % (v, l) for v, l in stats),
-                      lakes=lakes, rows="\n".join(rows), prefix=prefix, hub=HUB_DIR, quote=QUOTE_EMBED)
+	</div>
+	{js}""".format(n=n, word=word, state=e(state), solo="" if search_box else " dp-st-intro-solo", search=search_box,
+                   tiles="\n".join(tiles), prefix=prefix, hub=HUB_DIR, quote=QUOTE_EMBED,
+                   js=STATE_SEARCH_JS if search_box else "")
     ld = {
         "@context": "https://schema.org", "@type": "ItemList",
         "name": "Flotation Systems aluminum boat dock dealers in %s" % state,
