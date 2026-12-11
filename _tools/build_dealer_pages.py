@@ -682,7 +682,7 @@ def search_example(state, members):
     return members[0]["city"]
 
 
-def state_page(state, members):
+def state_page(state, members, state_count):
     prefix = "../../"
     canonical = "/%s/%s/" % (HUB_DIR, state_slug(state))
     tiles = []
@@ -711,14 +711,14 @@ def state_page(state, members):
     gap = (3 - n % 3) % 3
     if gap:
         tiles.append("""			<li class="dp-section dp-st-tile dp-st-cta{wide}">
-				<div class="dp-st-head"><h3>Don't see your lake?</h3></div>
+				<div class="dp-st-head"><h3>Looking for a dock in another area?</h3></div>
 				<div class="dp-st-body">
-					<p>Call us or send a quote request and we'll connect you with a pro.</p>
-					<p class="dp-st-go"><a class="dp-btn dp-btn-small" href="#quote">Request a Quote</a></p>
+					<p>Flotation Systems has authorized dealers in {count} states.</p>
+					<p class="dp-st-go"><a class="dp-btn dp-btn-small" href="{prefix}{hub}/">Find a dealer in another state &rarr;</a></p>
 					<p class="dp-st-cta-call">Or call <a href="tel:+18007111785">1.800.711.1785</a></p>
 				</div>
-			</li>""".format(wide=" dp-st-cta-wide" if gap == 2 else ""))
-    lake_line = "" if gap else """
+			</li>""".format(wide=" dp-st-cta-wide" if gap == 2 else "", count=state_count, prefix=prefix, hub=HUB_DIR))
+    lake_line = """
 				<p>Don't see your lake? Call us at <a href="tel:+18007111785">1.800.711.1785</a> or e-mail <a href="mailto:info@aluminumboatdocks.com">info@aluminumboatdocks.com</a> and we'll connect you with a pro.</p>"""
     search_box = "" if n < 3 else """<div class="dp-st-search">
 				<label for="dp-st-q">Find a dealer by lake, river or town</label>
@@ -814,7 +814,7 @@ def main():
     for state in states:
         members = [d for d in dealers if state in d["states"]]
         rel = "%s/%s/index.html" % (HUB_DIR, state_slug(state))
-        write(rel, state_page(state, members))
+        write(rel, state_page(state, members, len(states)))
         urls.append(("/%s/%s/" % (HUB_DIR, state_slug(state)), "0.7"))
     for d in dealers:
         write(dealer_url(d).lstrip("/") + "index.html", dealer_page(d, dealers))
