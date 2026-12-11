@@ -726,16 +726,21 @@ def state_page(state, members):
 		<ul class="dp-st-grid">
 {tiles}
 		</ul>
-		<section class="dp-section dp-st-quote" id="quote">
-			<h2>Request a Quote</h2>
-			<div class="dp-st-quote-grid">
-				<div>
-					<p>Not sure which dealer covers your lake? Send us your lake and project details and Flotation Systems will route your request to the authorized dealer for your area.</p>
-					<p>Prefer to talk? Call us at <a href="tel:+18007111785">1.800.711.1785</a> or e-mail <a href="mailto:info@aluminumboatdocks.com">info@aluminumboatdocks.com</a>.</p>
-				</div>
-				<div class="dp-st-form">
+		<section class="dp-section dp-qband" id="quote">
+			<div class="dp-qband-pitch">
+				<p class="dp-qband-kicker">Free, no-obligation quote</p>
+				<h2>Get a quote for your {state} dock</h2>
+				<p>Tell us about your waterfront and your project, and Flotation Systems will connect you with the authorized dealer for your area.</p>
+				<h3 class="dp-svc-label">What happens next</h3>
+				<ol class="dp-steps">
+					<li>Fill out the form with your contact details, lake and project.</li>
+					<li>Flotation Systems sends your request to the dealer who serves your lake.</li>
+					<li>That dealer contacts you to talk through design, pricing and installation.</li>
+				</ol>
+				<p class="dp-qband-call">Prefer to talk? Call <a href="tel:+18007111785"><strong>1.800.711.1785</strong></a> or e-mail <a href="mailto:info@aluminumboatdocks.com">info@aluminumboatdocks.com</a></p>
+			</div>
+			<div class="dp-qband-form">
 			{quote}
-				</div>
 			</div>
 		</section>
 		<p class="dp-back"><a href="{prefix}{hub}/">&larr; Find a dealer in another state</a></p>

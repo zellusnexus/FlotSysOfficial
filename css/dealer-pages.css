@@ -171,7 +171,7 @@
 .dp-mini-more { margin-top: auto; padding-top: 8px; font-weight: bold; color: #495142; }
 .dp-mini-box:hover .dp-mini-more { text-decoration: underline; }
 
-/* State pages: intro with search, dealer tiles, quote section.
+/* State pages: intro with search and dealer tiles (quote band shared with dealer pages).
    Same neutral palette as the dealer pages. */
 .dp-st-intro { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 32px; align-items: center; }
 .dp-st-intro.dp-st-intro-solo { display: block; }
@@ -193,9 +193,6 @@ ul.dp-st-grid { list-style: none; margin: 0 0 24px 0; padding: 0; display: grid;
 .dp-st-body h3.dp-svc-label:first-child { margin-top: 0; }
 .dp-section p.dp-st-svc { margin: 0; font-size: 11pt; color: #444; }
 .dp-section p.dp-st-go { margin: auto 0 0 0; padding-top: 18px; }
-.dp-st-quote { scroll-margin-top: 130px; }
-.dp-st-quote-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; }
-.dp-st-form iframe { display: block; min-height: 779px; }
 
 /* Dealer profile layout: single column of cards, some paired side by side,
    with the quote form in a full-width band. */
@@ -234,7 +231,7 @@ ul.dp-st-grid { list-style: none; margin: 0 0 24px 0; padding: 0; display: grid;
 	.dp-wrap { flex-direction: column; padding: 16px; gap: 20px; }
 	.dp-main { width: 100%; }
 	.dp-mini { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-	.dp-row, .dp-qband, .dp-st-quote-grid { grid-template-columns: 1fr; }
+	.dp-row, .dp-qband { grid-template-columns: 1fr; }
 	ul.dp-st-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.dp-st-intro { grid-template-columns: 1fr; gap: 16px; }
 	.dp-qband { gap: 20px; }
