@@ -340,53 +340,27 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 </script>
 <script src="https://ftlaunchpad.ai/lptm.js?id=e95bba" async></script>"""
 
-QUOTE_FORM = """<div class="dp-quote">
-				<h2>Request a Quote</h2>
-				<iframe
-					src="https://link.law-click.com/widget/form/ZqpK5EtUZX1AS2Zhr0vf"
-					style="width:100%;height:100%;border:none;border-radius:0px"
-					id="inline-ZqpK5EtUZX1AS2Zhr0vf"
-					data-layout="{'id':'INLINE'}"
-					data-trigger-type="alwaysShow"
-					data-trigger-value=""
-					data-activation-type="alwaysActivated"
-					data-activation-value=""
-					data-deactivation-type="neverDeactivate"
-					data-deactivation-value=""
-					data-form-name="FSI Quick Get a Quote Dealer Page Form"
-					data-height="779"
-					data-layout-iframe-id="inline-ZqpK5EtUZX1AS2Zhr0vf"
-					data-form-id="ZqpK5EtUZX1AS2Zhr0vf"
-					data-cookie-consent="true"
-					data-cookie-consent-provider="auto"
-					title="FSI Quick Get a Quote Dealer Page Form"
-				></iframe>
-				<script src="https://link.law-click.com/js/form_embed.js"></script>
-			</div>
-			<script>
-			/* Keep the quote form in view while scrolling only when all of it fits
-			   below the site's sticky nav bar; otherwise let it scroll with the
-			   page so every field and the submit button can be reached. */
-			(function () {
-				var side = document.currentScript.parentNode, wrap = side.parentNode;
-				function update() {
-					var bar = document.getElementById("topbar");
-					var top = (bar ? bar.getBoundingClientRect().height : 0) + 16;
-					var desktop = window.matchMedia("(min-width: 1101px)").matches;
-					var fits = side.offsetHeight + top + 16 <= window.innerHeight;
-					side.style.top = top + "px";
-					wrap.classList.toggle("dp-sticky", desktop && fits);
-				}
-				update();
-				window.addEventListener("resize", update);
-				window.addEventListener("load", update);
-				if (window.ResizeObserver) { new ResizeObserver(update).observe(side); }
-			})();
-			</script>"""
-
-
-# The form embed alone (iframe + provider script), for the dealer page quote band.
-QUOTE_EMBED = QUOTE_FORM[QUOTE_FORM.index("<iframe"):QUOTE_FORM.index("</div>")].rstrip()
+# The quote form embed (iframe + provider script).
+QUOTE_EMBED = """<iframe
+				src="https://link.law-click.com/widget/form/ZqpK5EtUZX1AS2Zhr0vf"
+				style="width:100%;height:100%;border:none;border-radius:0px"
+				id="inline-ZqpK5EtUZX1AS2Zhr0vf"
+				data-layout="{'id':'INLINE'}"
+				data-trigger-type="alwaysShow"
+				data-trigger-value=""
+				data-activation-type="alwaysActivated"
+				data-activation-value=""
+				data-deactivation-type="neverDeactivate"
+				data-deactivation-value=""
+				data-form-name="FSI Quick Get a Quote Dealer Page Form"
+				data-height="779"
+				data-layout-iframe-id="inline-ZqpK5EtUZX1AS2Zhr0vf"
+				data-form-id="ZqpK5EtUZX1AS2Zhr0vf"
+				data-cookie-consent="true"
+				data-cookie-consent-provider="auto"
+				title="FSI Quick Get a Quote Dealer Page Form"
+			></iframe>
+			<script src="https://link.law-click.com/js/form_embed.js"></script>"""
 
 
 def page(prefix, title, description, canonical, h1, tagline, breadcrumbs, body, jsonld):
@@ -679,44 +653,97 @@ def lede(d):
 
 # ---------------------------------------------------------------------- state page
 
+STATE_SEARCH_JS = """<script>
+	/* Hide dealer tiles that don't match the search box. */
+	(function () {
+		var box = document.getElementById("dp-st-q");
+		if (!box) { return; }
+		var tiles = [].slice.call(document.querySelectorAll(".dp-st-tile"));
+		var none = document.querySelector(".dp-st-none");
+		box.addEventListener("input", function () {
+			var q = box.value.trim().toLowerCase(), shown = 0;
+			tiles.forEach(function (t) {
+				var ok = !q || t.getAttribute("data-search").indexOf(q) >= 0;
+				t.hidden = !ok;
+				if (ok) { shown++; }
+			});
+			none.hidden = shown > 0;
+		});
+	})();
+	</script>"""
+
+
+def search_example(state, members):
+    """A lake and town from one dealer based in the state, for the search box hint."""
+    for d in sorted(members, key=lambda d: d["home_state"] != state):
+        for lake in territory_items(d["row"].get("Primary Service Territory") or ""):
+            if has(lake) and len(lake) <= 25 and not lake.startswith("Exclusive"):
+                return "%s, %s" % (cap(lake), d["city"])
+    return members[0]["city"]
+
+
 def state_page(state, members):
     prefix = "../../"
     canonical = "/%s/%s/" % (HUB_DIR, state_slug(state))
-    cards = []
+    tiles = []
     for d in members:
         r = d["row"]
-        terr = r.get("Primary Service Territory") if has(r.get("Primary Service Territory")) else ""
-        extra = r.get("Additional Service Territory") if has(r.get("Additional Service Territory")) else ""
-        core = r.get("Core Services") if has(r.get("Core Services")) else ""
         href = prefix + dealer_url(d).lstrip("/")
-        based = "" if d["home_state"] == state else ' <span class="dp-note">(serves %s from %s)</span>' % (e(state), e(d["home_state"]))
-        cards.append("""			<li class="dp-card">
-				<h3><a href="{href}">{name}</a></h3>
-				<p class="dp-card-city">{city}, {st}{based}</p>
-				{terr}{extra}{core}
-				<p><a class="dp-btn dp-btn-small" href="{href}">View dealer profile &rarr;</a></p>
+        prim = territory_items(r["Primary Service Territory"]) if has(r.get("Primary Service Territory")) else []
+        extra = split_list(r["Additional Service Territory"]) if has(r.get("Additional Service Territory")) else []
+        core = [cap(c.strip()) for c in re.split(r"[;,]", r.get("Core Services") or "") if c.strip()] \
+            if has(r.get("Core Services")) else []
+        based = "" if d["home_state"] == state else " (serves %s from %s)" % (e(state), e(d["home_state"]))
+        search = " ".join(prim + extra + core + [d["name"], d["city"]]).lower()
+        tiles.append("""			<li class="dp-section dp-st-tile" data-search="{search}">
+				<div class="dp-st-head"><h3><a href="{href}">{name}</a></h3><p>{city}, {st}{based}</p></div>
+				<div class="dp-st-body">
+					{terr}{svc}
+					<p class="dp-st-go"><a class="dp-btn dp-btn-small" href="{href}">View dealer profile &rarr;</a></p>
+				</div>
 			</li>""".format(
-            href=href, name=e(d["name"]), city=e(d["city"]), st=e(d["st"]), based=based,
-            terr='<p><strong>Territory:</strong> %s</p>' % e(terr) if terr else "",
-            extra='<p><strong>Also serves:</strong> %s</p>' % e(extra) if extra else "",
-            core='<p><strong>Services:</strong> %s</p>' % e(core.replace(";", ",")) if core else ""))
+            search=e(search), href=href, name=e(d["name"]), city=e(d["city"]), st=e(d["st"]), based=based,
+            terr=(label_h3("Service territory") + pills_or_text(prim)) if prim else "",
+            svc=(label_h3("Services") + '<p class="dp-st-svc">%s</p>' % e(", ".join(core[:5]))) if core else ""))
     n = len(members)
-    body = """	<div class="dp-wrap">
+    word = "dealer" if n == 1 else "dealers"
+    search_box = "" if n < 3 else """<div class="dp-st-search">
+				<label for="dp-st-q">Find a dealer by lake, river or town</label>
+				<input id="dp-st-q" type="search" placeholder="e.g. %s" autocomplete="off">
+				<p class="dp-st-none" hidden>No dealers match. Try another lake or town, or call us at <a href="tel:+18007111785">1.800.711.1785</a>.</p>
+			</div>""" % e(search_example(state, members))
+    body = """	<div class="dp-wrap dp-wrap-single dp-state">
 		<div class="dp-main">
 		<section class="dp-section">
-			<p>Flotation Systems has {n} authorized aluminum boat dock {word} serving {state}. Each dealer handles site assessment, dock design, installation and the local details of getting your dock on the water. Select a dealer below to see their full service area, services, permitting information and contact details.</p>
-			<p>Don't see your lake? Call us at <a href="tel:+18007111785">1.800.711.1785</a> or e-mail <a href="mailto:info@aluminumboatdocks.com">info@aluminumboatdocks.com</a> and we'll connect you with a pro.</p>
+			<div class="dp-st-intro{solo}">
+			<div>
+				<p>Flotation Systems has {n} authorized aluminum boat dock {word} serving {state}. Each dealer handles site assessment, dock design, installation and the local details of getting your dock on the water.</p>
+				<p>Don't see your lake? Call us at <a href="tel:+18007111785">1.800.711.1785</a> or e-mail <a href="mailto:info@aluminumboatdocks.com">info@aluminumboatdocks.com</a> and we'll connect you with a pro.</p>
+			</div>
+			{search}
+			</div>
 		</section>
-		<ul class="dp-cards">
-{cards}
+		<ul class="dp-st-grid">
+{tiles}
 		</ul>
+		<section class="dp-section dp-st-quote" id="quote">
+			<h2>Request a Quote</h2>
+			<div class="dp-st-quote-grid">
+				<div>
+					<p>Not sure which dealer covers your lake? Send us your lake and project details and Flotation Systems will route your request to the authorized dealer for your area.</p>
+					<p>Prefer to talk? Call us at <a href="tel:+18007111785">1.800.711.1785</a> or e-mail <a href="mailto:info@aluminumboatdocks.com">info@aluminumboatdocks.com</a>.</p>
+				</div>
+				<div class="dp-st-form">
+			{quote}
+				</div>
+			</div>
+		</section>
 		<p class="dp-back"><a href="{prefix}{hub}/">&larr; Find a dealer in another state</a></p>
 		</div>
-		<aside class="dp-side" id="quote">
-			{quote}
-		</aside>
-	</div>""".format(n=n, word="dealer" if n == 1 else "dealers", state=e(state), cards="\n".join(cards),
-                      prefix=prefix, hub=HUB_DIR, quote=QUOTE_FORM)
+	</div>
+	{js}""".format(n=n, word=word, state=e(state), solo="" if search_box else " dp-st-intro-solo", search=search_box,
+                   tiles="\n".join(tiles), prefix=prefix, hub=HUB_DIR, quote=QUOTE_EMBED,
+                   js=STATE_SEARCH_JS if search_box else "")
     ld = {
         "@context": "https://schema.org", "@type": "ItemList",
         "name": "Flotation Systems aluminum boat dock dealers in %s" % state,

@@ -28,10 +28,6 @@
 	line-height: 1.55;
 }
 .dp-main { flex: 2 1 0; min-width: 0; }
-/* .dp-sticky is set by a script on the page only when the whole quote form
-   fits in the window below the nav bar. */
-.dp-side { flex: 1 1 0; min-width: 0; }
-.dp-sticky .dp-side { position: sticky; }
 .dp-wrap a { color: #627e81; }
 
 .dp-section {
@@ -40,7 +36,7 @@
 	padding: 22px 26px;
 	margin-bottom: 24px;
 }
-.dp-section h2, .dp-quote h2 {
+.dp-section h2 {
 	font-family: 'Lato', sans-serif;
 	color: #444;
 	margin: 0 0 14px 0;
@@ -172,29 +168,37 @@
 .dp-mini-more { margin-top: auto; padding-top: 8px; font-weight: bold; color: #627e81; }
 .dp-mini-box:hover .dp-mini-more { text-decoration: underline; }
 
-/* State page dealer cards */
-.dp-cards {
-	list-style: none;
-	margin: 0 0 24px 0;
-	padding: 0;
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 20px;
-}
-.dp-card {
-	border: 2px solid #627e81;
-	background: #fff;
-	padding: 18px 22px;
-	display: flex;
-	flex-direction: column;
-	font-size: 12pt;
-}
-.dp-card h3 { margin: 0 0 4px 0; font-size: 16pt; }
-.dp-card h3 a { text-decoration: none; }
-.dp-card h3 a:hover { text-decoration: underline; }
-.dp-card p { margin: 0 0 6px 0; }
-.dp-card p:last-child { margin-top: auto; padding-top: 8px; }
-.dp-card-city { color: #444; font-weight: bold; }
+/* State pages: intro with search, dealer tiles, quote section.
+   Kept neutral: green only on the tile top line, buttons and links. */
+.dp-state a { color: #495142; }
+.dp-state .dp-btn { background: #495142; border-color: #495142; color: #fff !important; }
+.dp-state .dp-btn:hover, .dp-state .dp-btn:focus-visible { background: #61714a; border-color: #61714a; }
+.dp-state .dp-section h2 { border-bottom-color: #d5d8d2; }
+.dp-state .dp-section h3.dp-svc-label { color: #666; }
+.dp-state .dp-section ul.dp-pills li { border-color: #d5d8d2; background: #f4f4f2; color: #333; }
+.dp-st-intro { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 32px; align-items: center; }
+.dp-st-intro.dp-st-intro-solo { display: block; }
+.dp-st-intro p:last-child { margin-bottom: 0; }
+.dp-st-search label { display: block; margin-bottom: 6px; font-size: 10.5pt; font-weight: bold; letter-spacing: .06em; text-transform: uppercase; color: #666; }
+.dp-st-search input { box-sizing: border-box; width: 100%; padding: 11px 14px; font-size: 12pt; border: 1px solid #bcbcbc; background: #fff; }
+.dp-st-search input:focus { outline: 2px solid #61714a; outline-offset: 0; border-color: #61714a; }
+.dp-section p.dp-st-none { margin: 10px 0 0 0; font-size: 11pt; }
+ul.dp-st-grid { list-style: none; margin: 0 0 24px 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.dp-section.dp-st-tile { margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 4px solid #61714a; }
+.dp-st-tile[hidden] { display: none; }
+.dp-st-head { padding: 18px 20px 4px 20px; }
+.dp-st-head h3 { margin: 0; font-size: 15pt; text-align: left; }
+.dp-state .dp-st-head h3 a { color: #333; text-decoration: none; }
+.dp-state .dp-st-head h3 a:hover { text-decoration: underline; }
+.dp-section .dp-st-head p { margin: 3px 0 0 0; font-size: 11pt; font-weight: bold; color: #666; }
+.dp-st-body { padding: 16px 20px 20px 20px; display: flex; flex-direction: column; flex: 1; }
+.dp-st-body h3.dp-svc-label { margin-top: 16px; }
+.dp-st-body h3.dp-svc-label:first-child { margin-top: 0; }
+.dp-section p.dp-st-svc { margin: 0; font-size: 11pt; color: #444; }
+.dp-section p.dp-st-go { margin: auto 0 0 0; padding-top: 18px; }
+.dp-st-quote { scroll-margin-top: 130px; }
+.dp-st-quote-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; }
+.dp-st-form iframe { display: block; min-height: 779px; }
 
 /* Dealer profile layout: single column of cards, some paired side by side,
    with the quote form in a full-width band. */
@@ -231,14 +235,15 @@
 .dp-qband-form iframe { display: block; min-height: 779px; }
 @media only screen and (max-width: 1100px) {
 	.dp-wrap { flex-direction: column; padding: 16px; gap: 20px; }
-	.dp-main, .dp-side { width: 100%; }
-	.dp-side { position: static; }
+	.dp-main { width: 100%; }
 	.dp-mini { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-	.dp-row, .dp-qband { grid-template-columns: 1fr; }
+	.dp-row, .dp-qband, .dp-st-quote-grid { grid-template-columns: 1fr; }
+	ul.dp-st-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.dp-st-intro { grid-template-columns: 1fr; gap: 16px; }
 	.dp-qband { gap: 20px; }
 }
 @media only screen and (max-width: 700px) {
-	.dp-cards { grid-template-columns: 1fr; }
+	ul.dp-st-grid { grid-template-columns: 1fr; }
 	.dp-facts { grid-template-columns: 1fr; gap: 2px; }
 	.dp-facts dd { margin-bottom: 10px; }
 	.dp-mini { grid-template-columns: 1fr; }
