@@ -340,53 +340,27 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 </script>
 <script src="https://ftlaunchpad.ai/lptm.js?id=e95bba" async></script>"""
 
-QUOTE_FORM = """<div class="dp-quote">
-				<h2>Request a Quote</h2>
-				<iframe
-					src="https://link.law-click.com/widget/form/ZqpK5EtUZX1AS2Zhr0vf"
-					style="width:100%;height:100%;border:none;border-radius:0px"
-					id="inline-ZqpK5EtUZX1AS2Zhr0vf"
-					data-layout="{'id':'INLINE'}"
-					data-trigger-type="alwaysShow"
-					data-trigger-value=""
-					data-activation-type="alwaysActivated"
-					data-activation-value=""
-					data-deactivation-type="neverDeactivate"
-					data-deactivation-value=""
-					data-form-name="FSI Quick Get a Quote Dealer Page Form"
-					data-height="779"
-					data-layout-iframe-id="inline-ZqpK5EtUZX1AS2Zhr0vf"
-					data-form-id="ZqpK5EtUZX1AS2Zhr0vf"
-					data-cookie-consent="true"
-					data-cookie-consent-provider="auto"
-					title="FSI Quick Get a Quote Dealer Page Form"
-				></iframe>
-				<script src="https://link.law-click.com/js/form_embed.js"></script>
-			</div>
-			<script>
-			/* Keep the quote form in view while scrolling only when all of it fits
-			   below the site's sticky nav bar; otherwise let it scroll with the
-			   page so every field and the submit button can be reached. */
-			(function () {
-				var side = document.currentScript.parentNode, wrap = side.parentNode;
-				function update() {
-					var bar = document.getElementById("topbar");
-					var top = (bar ? bar.getBoundingClientRect().height : 0) + 16;
-					var desktop = window.matchMedia("(min-width: 1101px)").matches;
-					var fits = side.offsetHeight + top + 16 <= window.innerHeight;
-					side.style.top = top + "px";
-					wrap.classList.toggle("dp-sticky", desktop && fits);
-				}
-				update();
-				window.addEventListener("resize", update);
-				window.addEventListener("load", update);
-				if (window.ResizeObserver) { new ResizeObserver(update).observe(side); }
-			})();
-			</script>"""
-
-
-# The form embed alone (iframe + provider script), for the dealer page quote band.
-QUOTE_EMBED = QUOTE_FORM[QUOTE_FORM.index("<iframe"):QUOTE_FORM.index("</div>")].rstrip()
+# The quote form embed (iframe + provider script).
+QUOTE_EMBED = """<iframe
+				src="https://link.law-click.com/widget/form/ZqpK5EtUZX1AS2Zhr0vf"
+				style="width:100%;height:100%;border:none;border-radius:0px"
+				id="inline-ZqpK5EtUZX1AS2Zhr0vf"
+				data-layout="{'id':'INLINE'}"
+				data-trigger-type="alwaysShow"
+				data-trigger-value=""
+				data-activation-type="alwaysActivated"
+				data-activation-value=""
+				data-deactivation-type="neverDeactivate"
+				data-deactivation-value=""
+				data-form-name="FSI Quick Get a Quote Dealer Page Form"
+				data-height="779"
+				data-layout-iframe-id="inline-ZqpK5EtUZX1AS2Zhr0vf"
+				data-form-id="ZqpK5EtUZX1AS2Zhr0vf"
+				data-cookie-consent="true"
+				data-cookie-consent-provider="auto"
+				title="FSI Quick Get a Quote Dealer Page Form"
+			></iframe>
+			<script src="https://link.law-click.com/js/form_embed.js"></script>"""
 
 
 def page(prefix, title, description, canonical, h1, tagline, breadcrumbs, body, jsonld):
@@ -679,44 +653,72 @@ def lede(d):
 
 # ---------------------------------------------------------------------- state page
 
+def bare_lake(item):
+    return re.sub(r"^Exclusive:\s*", "", item).strip()
+
+
 def state_page(state, members):
     prefix = "../../"
     canonical = "/%s/%s/" % (HUB_DIR, state_slug(state))
-    cards = []
+    rows, lake_to = [], {}
     for d in members:
         r = d["row"]
-        terr = r.get("Primary Service Territory") if has(r.get("Primary Service Territory")) else ""
-        extra = r.get("Additional Service Territory") if has(r.get("Additional Service Territory")) else ""
-        core = r.get("Core Services") if has(r.get("Core Services")) else ""
         href = prefix + dealer_url(d).lstrip("/")
+        prim = territory_items(r["Primary Service Territory"]) if has(r.get("Primary Service Territory")) else []
+        for item in prim:
+            if len(item) <= PILL_MAX:
+                lake_to.setdefault(cap(bare_lake(item)), d["slug"])
+        core = [cap(c.strip()) for c in re.split(r"[;,]", r.get("Core Services") or "") if c.strip()] \
+            if has(r.get("Core Services")) else []
         based = "" if d["home_state"] == state else ' <span class="dp-note">(serves %s from %s)</span>' % (e(state), e(d["home_state"]))
-        cards.append("""			<li class="dp-card">
-				<h3><a href="{href}">{name}</a></h3>
-				<p class="dp-card-city">{city}, {st}{based}</p>
-				{terr}{extra}{core}
-				<p><a class="dp-btn dp-btn-small" href="{href}">View dealer profile &rarr;</a></p>
-			</li>""".format(
-            href=href, name=e(d["name"]), city=e(d["city"]), st=e(d["st"]), based=based,
-            terr='<p><strong>Territory:</strong> %s</p>' % e(terr) if terr else "",
-            extra='<p><strong>Also serves:</strong> %s</p>' % e(extra) if extra else "",
-            core='<p><strong>Services:</strong> %s</p>' % e(core.replace(";", ",")) if core else ""))
+        rows.append("""				<li class="dp-st-row" id="dealer-{slug}">
+					<div class="dp-st-who"><h3><a href="{href}">{name}</a></h3><p class="dp-st-city">{city}, {st}{based}</p></div>
+					<div class="dp-st-what">{terr}{svc}</div>
+					<a class="dp-btn dp-btn-small" href="{href}">View profile &rarr;</a>
+				</li>""".format(
+            slug=d["slug"], href=href, name=e(d["name"]), city=e(d["city"]), st=e(d["st"]), based=based,
+            terr=pills_or_text(prim, solid=True) if prim else "",
+            svc='<p class="dp-st-svc">%s</p>' % e(", ".join(core[:5])) if core else ""))
     n = len(members)
-    body = """	<div class="dp-wrap">
+    word = "dealer" if n == 1 else "dealers"
+    stats = [(str(n), "authorized %s in %s" % (word, e(state)))]
+    if len(lake_to) > 1:
+        stats.append((str(len(lake_to)), "lakes and rivers covered"))
+    stats.append(('<a href="tel:+18007111785">1.800.711.1785</a>', "Call Flotation Systems to be matched"))
+    lakes = ""
+    if n > 1 and len(lake_to) > 1:
+        lakes = section("Jump to Your Lake", '<ul class="dp-pills dp-pills-links">%s</ul>' % "".join(
+            '<li><a href="#dealer-%s">%s</a></li>' % (slug, e(lake)) for lake, slug in sorted(lake_to.items())))
+    body = """	<div class="dp-wrap dp-wrap-single">
 		<div class="dp-main">
 		<section class="dp-section">
+			<ul class="dp-stats">{stats}</ul>
 			<p>Flotation Systems has {n} authorized aluminum boat dock {word} serving {state}. Each dealer handles site assessment, dock design, installation and the local details of getting your dock on the water. Select a dealer below to see their full service area, services, permitting information and contact details.</p>
-			<p>Don't see your lake? Call us at <a href="tel:+18007111785">1.800.711.1785</a> or e-mail <a href="mailto:info@aluminumboatdocks.com">info@aluminumboatdocks.com</a> and we'll connect you with a pro.</p>
 		</section>
-		<ul class="dp-cards">
-{cards}
-		</ul>
+		{lakes}
+		<section class="dp-section dp-st-list">
+			<h2>All {state} Dealers</h2>
+			<ul class="dp-st-rows">
+{rows}
+			</ul>
+		</section>
+		<section class="dp-section dp-st-quote" id="quote">
+			<h2>Request a Quote</h2>
+			<div class="dp-st-quote-grid">
+				<div>
+					<p>Not sure which dealer covers your lake? Send us your lake and project details and Flotation Systems will route your request to the authorized dealer for your area.</p>
+					<p>Prefer to talk? Call us at <a href="tel:+18007111785">1.800.711.1785</a> or e-mail <a href="mailto:info@aluminumboatdocks.com">info@aluminumboatdocks.com</a>.</p>
+				</div>
+				<div class="dp-st-form">
+			{quote}
+				</div>
+			</div>
+		</section>
 		<p class="dp-back"><a href="{prefix}{hub}/">&larr; Find a dealer in another state</a></p>
 		</div>
-		<aside class="dp-side" id="quote">
-			{quote}
-		</aside>
-	</div>""".format(n=n, word="dealer" if n == 1 else "dealers", state=e(state), cards="\n".join(cards),
-                      prefix=prefix, hub=HUB_DIR, quote=QUOTE_FORM)
+	</div>""".format(n=n, word=word, state=e(state),
+                      stats="".join("<li><strong>%s</strong><span>%s</span></li>" % (v, l) for v, l in stats),
+                      lakes=lakes, rows="\n".join(rows), prefix=prefix, hub=HUB_DIR, quote=QUOTE_EMBED)
     ld = {
         "@context": "https://schema.org", "@type": "ItemList",
         "name": "Flotation Systems aluminum boat dock dealers in %s" % state,

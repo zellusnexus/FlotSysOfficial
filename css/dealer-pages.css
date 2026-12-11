@@ -28,10 +28,6 @@
 	line-height: 1.55;
 }
 .dp-main { flex: 2 1 0; min-width: 0; }
-/* .dp-sticky is set by a script on the page only when the whole quote form
-   fits in the window below the nav bar. */
-.dp-side { flex: 1 1 0; min-width: 0; }
-.dp-sticky .dp-side { position: sticky; }
 .dp-wrap a { color: #627e81; }
 
 .dp-section {
@@ -40,7 +36,7 @@
 	padding: 22px 26px;
 	margin-bottom: 24px;
 }
-.dp-section h2, .dp-quote h2 {
+.dp-section h2 {
 	font-family: 'Lato', sans-serif;
 	color: #444;
 	margin: 0 0 14px 0;
@@ -172,29 +168,35 @@
 .dp-mini-more { margin-top: auto; padding-top: 8px; font-weight: bold; color: #627e81; }
 .dp-mini-box:hover .dp-mini-more { text-decoration: underline; }
 
-/* State page dealer cards */
-.dp-cards {
-	list-style: none;
-	margin: 0 0 24px 0;
-	padding: 0;
+/* State pages: stats, lake index, dealer rows, quote section */
+.dp-section ul.dp-stats { list-style: none; margin: 0 0 18px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); border: 1px solid #e7e7e7; }
+.dp-stats li { margin: 0; padding: 14px 20px; border-right: 1px solid #e7e7e7; }
+.dp-stats li:last-child { border-right: 0; }
+.dp-stats strong { display: block; font-size: 24pt; line-height: 1.15; color: #627e81; }
+.dp-stats span { font-size: 11pt; color: #555; }
+.dp-stats strong a { color: inherit; text-decoration: none; }
+.dp-section ul.dp-st-rows { list-style: none; margin: 0; padding: 0; }
+.dp-section .dp-st-rows li.dp-st-row {
 	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 20px;
+	grid-template-columns: 260px minmax(0, 1fr) auto;
+	gap: 24px;
+	align-items: center;
+	margin: 0;
+	padding: 18px 0;
+	border-top: 1px solid #e7e7e7;
+	scroll-margin-top: 130px;
 }
-.dp-card {
-	border: 2px solid #627e81;
-	background: #fff;
-	padding: 18px 22px;
-	display: flex;
-	flex-direction: column;
-	font-size: 12pt;
-}
-.dp-card h3 { margin: 0 0 4px 0; font-size: 16pt; }
-.dp-card h3 a { text-decoration: none; }
-.dp-card h3 a:hover { text-decoration: underline; }
-.dp-card p { margin: 0 0 6px 0; }
-.dp-card p:last-child { margin-top: auto; padding-top: 8px; }
-.dp-card-city { color: #444; font-weight: bold; }
+.dp-section .dp-st-rows li.dp-st-row:first-child { border-top: 0; padding-top: 4px; }
+.dp-st-row h3 { margin: 0; font-size: 15pt; }
+.dp-st-row h3 a { text-decoration: none; }
+.dp-st-row h3 a:hover { text-decoration: underline; }
+.dp-section p.dp-st-city { margin: 2px 0 0 0; font-size: 11pt; color: #444; font-weight: bold; }
+.dp-section p.dp-st-svc { margin: 8px 0 0 0; font-size: 11pt; color: #555; }
+.dp-st-what > p:first-child { margin: 0; }
+.dp-st-row:target { background: #eef3f3; }
+.dp-st-quote { scroll-margin-top: 130px; }
+.dp-st-quote-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; }
+.dp-st-form iframe { display: block; min-height: 779px; }
 
 /* Dealer profile layout: single column of cards, some paired side by side,
    with the quote form in a full-width band. */
@@ -231,14 +233,16 @@
 .dp-qband-form iframe { display: block; min-height: 779px; }
 @media only screen and (max-width: 1100px) {
 	.dp-wrap { flex-direction: column; padding: 16px; gap: 20px; }
-	.dp-main, .dp-side { width: 100%; }
-	.dp-side { position: static; }
+	.dp-main { width: 100%; }
 	.dp-mini { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-	.dp-row, .dp-qband { grid-template-columns: 1fr; }
+	.dp-row, .dp-qband, .dp-st-quote-grid { grid-template-columns: 1fr; }
+	.dp-section .dp-st-rows li.dp-st-row { grid-template-columns: 1fr; gap: 10px; }
+	.dp-st-row .dp-btn { justify-self: start; }
 	.dp-qband { gap: 20px; }
 }
 @media only screen and (max-width: 700px) {
-	.dp-cards { grid-template-columns: 1fr; }
+	.dp-stats li { border-right: 0; border-bottom: 1px solid #e7e7e7; }
+	.dp-stats li:last-child { border-bottom: 0; }
 	.dp-facts { grid-template-columns: 1fr; gap: 2px; }
 	.dp-facts dd { margin-bottom: 10px; }
 	.dp-mini { grid-template-columns: 1fr; }
