@@ -658,7 +658,7 @@ STATE_SEARCH_JS = """<script>
 	(function () {
 		var box = document.getElementById("dp-st-q");
 		if (!box) { return; }
-		var tiles = [].slice.call(document.querySelectorAll(".dp-st-tile"));
+		var tiles = [].slice.call(document.querySelectorAll(".dp-st-tile[data-search]"));
 		var none = document.querySelector(".dp-st-none");
 		box.addEventListener("input", function () {
 			var q = box.value.trim().toLowerCase(), shown = 0;
@@ -682,7 +682,7 @@ def search_example(state, members):
     return members[0]["city"]
 
 
-def state_page(state, members):
+def state_page(state, members, state_count):
     prefix = "../../"
     canonical = "/%s/%s/" % (HUB_DIR, state_slug(state))
     tiles = []
@@ -707,6 +707,19 @@ def state_page(state, members):
             svc=(label_h3("Services") + '<p class="dp-st-svc">%s</p>' % e(", ".join(core[:5]))) if core else ""))
     n = len(members)
     word = "dealer" if n == 1 else "dealers"
+    # Fill the empty spots in the last row of three with a call-to-action tile.
+    gap = (3 - n % 3) % 3
+    if gap:
+        tiles.append("""			<li class="dp-section dp-st-tile dp-st-cta{wide}">
+				<div class="dp-st-head"><h3>Looking for a dock in another area?</h3></div>
+				<div class="dp-st-body">
+					<p>Flotation Systems has authorized dealers in {count} states.</p>
+					<p class="dp-st-go"><a class="dp-btn dp-btn-small" href="{prefix}{hub}/">Find a dealer in another state &rarr;</a></p>
+					<p class="dp-st-cta-call">Or call <a href="tel:+18007111785">1.800.711.1785</a></p>
+				</div>
+			</li>""".format(wide=" dp-st-cta-wide" if gap == 2 else "", count=state_count, prefix=prefix, hub=HUB_DIR))
+    lake_line = """
+				<p>Don't see your lake? Call us at <a href="tel:+18007111785">1.800.711.1785</a> or e-mail <a href="mailto:info@aluminumboatdocks.com">info@aluminumboatdocks.com</a> and we'll connect you with a pro.</p>"""
     search_box = "" if n < 3 else """<div class="dp-st-search">
 				<label for="dp-st-q">Find a dealer by lake, river or town</label>
 				<input id="dp-st-q" type="search" placeholder="e.g. %s" autocomplete="off">
@@ -717,8 +730,7 @@ def state_page(state, members):
 		<section class="dp-section">
 			<div class="dp-st-intro{solo}">
 			<div>
-				<p>Flotation Systems has {n} authorized aluminum boat dock {word} serving {state}. Each dealer handles site assessment, dock design, installation and the local details of getting your dock on the water.</p>
-				<p>Don't see your lake? Call us at <a href="tel:+18007111785">1.800.711.1785</a> or e-mail <a href="mailto:info@aluminumboatdocks.com">info@aluminumboatdocks.com</a> and we'll connect you with a pro.</p>
+				<p>Flotation Systems has {n} authorized aluminum boat dock {word} serving {state}. Each dealer handles site assessment, dock design, installation and the local details of getting your dock on the water.</p>{lake_line}
 			</div>
 			{search}
 			</div>
@@ -748,7 +760,7 @@ def state_page(state, members):
 	</div>
 	{js}""".format(n=n, word=word, state=e(state), solo="" if search_box else " dp-st-intro-solo", search=search_box,
                    tiles="\n".join(tiles), prefix=prefix, hub=HUB_DIR, quote=QUOTE_EMBED,
-                   js=STATE_SEARCH_JS if search_box else "")
+                   js=STATE_SEARCH_JS if search_box else "", lake_line=lake_line)
     ld = {
         "@context": "https://schema.org", "@type": "ItemList",
         "name": "Flotation Systems aluminum boat dock dealers in %s" % state,
@@ -802,7 +814,7 @@ def main():
     for state in states:
         members = [d for d in dealers if state in d["states"]]
         rel = "%s/%s/index.html" % (HUB_DIR, state_slug(state))
-        write(rel, state_page(state, members))
+        write(rel, state_page(state, members, len(states)))
         urls.append(("/%s/%s/" % (HUB_DIR, state_slug(state)), "0.7"))
     for d in dealers:
         write(dealer_url(d).lstrip("/") + "index.html", dealer_page(d, dealers))

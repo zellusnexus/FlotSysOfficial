@@ -180,7 +180,17 @@
 .dp-st-search input { box-sizing: border-box; width: 100%; padding: 11px 14px; font-size: 12pt; border: 1px solid #bcbcbc; background: #fff; }
 .dp-st-search input:focus { outline: 2px solid #61714a; outline-offset: 0; border-color: #61714a; }
 .dp-section p.dp-st-none { margin: 10px 0 0 0; font-size: 11pt; }
+/* Tiles three to a row; empty spots in the last row hold the "Don't see your lake?" tile. */
 ul.dp-st-grid { list-style: none; margin: 0 0 24px 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+ul.dp-st-grid > li.dp-st-tile { min-width: 0; }
+.dp-section.dp-st-cta { background: #495142; border-color: #495142; border-top-color: #61714a; color: #fff; }
+.dp-st-cta-wide { grid-column: span 2; }
+.dp-section.dp-st-cta .dp-st-head h3 { color: #fff; font-size: 17pt; }
+.dp-section.dp-st-cta .dp-st-body p { color: #fff; font-size: 13pt; }
+.dp-state .dp-st-cta .dp-btn { background: #fff; border-color: #fff; color: #495142 !important; }
+.dp-state .dp-st-cta .dp-btn:hover, .dp-state .dp-st-cta .dp-btn:focus-visible { background: #e7e9e3; border-color: #e7e9e3; }
+.dp-section.dp-st-cta p.dp-st-cta-call { margin: 14px 0 0 0; font-size: 12pt; }
+.dp-state .dp-st-cta-call a { color: #fff; font-weight: bold; }
 .dp-section.dp-st-tile { margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 4px solid #61714a; }
 .dp-st-tile[hidden] { display: none; }
 .dp-st-head { padding: 18px 20px 4px 20px; }
@@ -238,6 +248,7 @@ ul.dp-st-grid { list-style: none; margin: 0 0 24px 0; padding: 0; display: grid;
 }
 @media only screen and (max-width: 700px) {
 	ul.dp-st-grid { grid-template-columns: 1fr; }
+	.dp-st-cta-wide { grid-column: auto; }
 	.dp-facts { grid-template-columns: 1fr; gap: 2px; }
 	.dp-facts dd { margin-bottom: 10px; }
 	.dp-mini { grid-template-columns: 1fr; }
