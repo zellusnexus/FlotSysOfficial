@@ -237,6 +237,13 @@ ul.dp-st-grid > li.dp-st-tile { min-width: 0; }
 .dp-qband-call { margin-top: 22px !important; padding-top: 16px; border-top: 1px solid #e7e7e7; }
 .dp-qband-form { min-width: 0; }
 .dp-qband-form iframe { display: block; min-height: 779px; }
+/* Quote form as a card in the top row, beside the dealer summary. */
+.dp-qcard { background: #fff; border-top: 4px solid #61714a; scroll-margin-top: 130px; }
+.dp-section.dp-qcard h2 { border-bottom: 0; padding-bottom: 0; margin: 4px 0 10px 0; font-size: 20pt; text-align: left; }
+.dp-row-top { align-items: start; }
+.dp-qcard-intro { margin: 0 0 14px 0 !important; color: #555; }
+/* Nearby dealers listed one per line when the card is half width. */
+.dp-mini.dp-mini-stack { grid-template-columns: 1fr; }
 @media only screen and (max-width: 1100px) {
 	.dp-wrap { flex-direction: column; padding: 16px; gap: 20px; }
 	.dp-main { width: 100%; }
