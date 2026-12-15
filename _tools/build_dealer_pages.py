@@ -470,11 +470,10 @@ CONTACTS = {
 
 
 def contact_line(r):
-    name, email = CONTACTS.get(r.get("Business Name"), (None, None))
-    if name is None:
-        m = re.search(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", r.get("Contact Notes") or "")
-        name, email = "", m.group(0) if m else ""
-    return ", ".join(e(x) for x in (name, email) if x)
+    # Name only: dealer emails and phones are not published; leads go
+    # through the quote form.
+    name, _ = CONTACTS.get(r.get("Business Name"), (None, None))
+    return e(name) if name else ""
 
 
 def section(title, inner, cls=""):
@@ -496,8 +495,6 @@ def dealer_page(d, dealers):
         ("Dealer status", e(r.get("Dealer Affiliation") or "")),
         ("Contact", contact_line(r)),
         ("States served", ", ".join('<a href="%s%s/%s/">%s</a>' % (prefix, HUB_DIR, state_slug(s), e(s)) for s in d["states"])),
-        # Plain text, not tel: links.
-        ("Phone", ", ".join(e(num) for num, _, _ in d["phones"])),
     ]
 
     blocks = {}
@@ -563,7 +560,8 @@ def dealer_page(d, dealers):
                 '<li><a class="dp-mini-box" href="%s%s"><span class="dp-mini-name">%s</span>'
                 '<span class="dp-mini-city">%s, %s</span>%s<span class="dp-mini-more">View profile &rarr;</span></a></li>' % (
                     prefix, dealer_url(o).lstrip("/"), e(o["name"]), e(o["city"]), e(o["st"]), terr_html))
-        others_html = section("Other Dealers Nearby", '<ul class="dp-mini">%s</ul>' % "".join(boxes))
+        mini_cls = "dp-mini dp-mini-stack" if blocks.get("area") else "dp-mini"
+        others_html = section("Other Dealers Nearby", '<ul class="%s">%s</ul>' % (mini_cls, "".join(boxes)))
 
     summary = """		<section class="dp-section dp-summary">
 			<p class="dp-badge">{aff}</p>
@@ -574,44 +572,33 @@ def dealer_page(d, dealers):
 		</section>""".format(aff=e(r.get("Dealer Affiliation") or "Flotation Systems dealer"),
                              name=e(d["name"]), lede=e(lede(d)), facts=dl(facts))
 
-    # Layout: [summary | service area], [services | permits], full-width quote
-    # band, other dealers. A pair with one missing card shows the other full width.
-    def row(*cards):
+    # Layout: [summary | quote form], [services | permits],
+    # [service area | other dealers]. A pair with one missing card shows the
+    # other full width.
+    def row(*cards, cls="dp-row"):
         cards = [c for c in cards if c]
         if len(cards) == 2:
-            return '\t\t<div class="dp-row">\n%s\n\t\t</div>' % "\n".join(cards)
+            return '\t\t<div class="%s">\n%s\n\t\t</div>' % (cls, "\n".join(cards))
         return "\n".join(cards)
 
-    phone = d["phones"][0][0] if d["phones"] else ""
-    quote_band = """		<section class="dp-section dp-qband" id="quote">
-			<div class="dp-qband-pitch">
-				<p class="dp-qband-kicker">Free, no-obligation quote</p>
-				<h2>Get a quote from {name}</h2>
-				<p>Tell us about your waterfront and your project, and {name} will follow up with you.</p>
-				<h3 class="dp-svc-label">What happens next</h3>
-				<ol class="dp-steps">
-					<li>Fill out the form with your contact details and project.</li>
-					<li>Your request goes to {name}, the Flotation Systems dealer for your area.</li>
-					<li>They contact you to talk through design, pricing and installation.</li>
-				</ol>
-				{call}
-			</div>
+    quote_card = """		<section class="dp-section dp-qcard" id="quote">
+			<p class="dp-qband-kicker">Free, no-obligation quote</p>
+			<h2>Get a quote from {name}</h2>
+			<p class="dp-qcard-intro">Tell us about your waterfront and your project. Your request goes straight to {name}, and they will follow up to talk through design, pricing and installation.</p>
 			<div class="dp-qband-form">
 				{embed}
 			</div>
-		</section>""".format(name=e(d["name"]), embed=QUOTE_EMBED,
-                             call='<p class="dp-qband-call">Prefer to talk? Call <strong>%s</strong></p>' % e(phone) if phone else "")
+		</section>""".format(name=e(d["name"]), embed=QUOTE_EMBED)
 
     body = """	<div class="dp-wrap dp-wrap-single">
 		<div class="dp-main">
 {rows}
-{quote}
-{others}
 		<p class="dp-back"><a href="{prefix}{hub}/{sslug}/">&larr; All {state} dealers</a> &nbsp;|&nbsp; <a href="{prefix}{hub}/">Find a dealer in another state</a></p>
 		</div>
 	</div>""".format(
-        rows="\n".join(x for x in (row(summary, blocks.get("area")), row(blocks.get("svc"), blocks.get("permit"))) if x),
-        quote=quote_band, others=others_html,
+        rows="\n".join(x for x in (row(summary, quote_card, cls="dp-row dp-row-top"),
+                                  row(blocks.get("svc"), blocks.get("permit")),
+                                  row(blocks.get("area"), others_html)) if x),
         prefix=prefix, hub=HUB_DIR, sslug=state_slug(st_name), state=e(st_name))
 
     ld = {
@@ -627,11 +614,9 @@ def dealer_page(d, dealers):
     z = re.search(r"\b[A-Z]{2}\s+(\d{5})\b", d["location"])
     if z:
         ld["address"]["postalCode"] = z.group(1)
-    if d["phones"]:
-        ld["telephone"] = "+1-" + d["phones"][0][0]
 
     territory = strip_parens(str(r.get("Primary Service Territory") or ""))
-    desc = "%s is a Flotation Systems aluminum boat dock dealer in %s, %s serving %s. Services, service area, local permitting and contact details." % (
+    desc = "%s is a Flotation Systems aluminum boat dock dealer in %s, %s serving %s. Services, service area, local permitting and a quote form." % (
         d["name"], d["city"], d["st"], territory[:90] if territory else STATES.get(d["st"], ""))
     title = "%s | Aluminum Boat Dock Dealer in %s, %s | Flotation Systems" % (d["name"], d["city"], d["st"])
     crumbs = [("Find a Dealer", prefix + HUB_DIR + "/", "/%s/" % HUB_DIR),
