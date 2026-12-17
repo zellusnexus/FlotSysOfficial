@@ -196,11 +196,14 @@ body.home #slidertext {
     .slide-thumb {
         width: 64px;
         height: 64px;
-        margin-top: -32px;
+        top: auto;
+        bottom: 16px;
+        margin-top: 0;
         border-width: 3px !important;
     }
-    .slide-thumb.prev { left: 12px; }
-    .slide-thumb.next { right: 12px; }
+    .slide-thumb.prev { left: 16px; }
+    .slide-thumb.next { right: 16px; }
+    .slide-paused-tag { right: auto; left: 50%; bottom: 34px; transform: translateX(-50%); white-space: nowrap; }
     .slide-thumb::after { width: 10px; height: 10px; margin-top: -7px; border-width: 3px; }
     .slide-thumb.prev::after { margin-left: -3px; }
     .slide-thumb.next::after { margin-left: -9px; }
